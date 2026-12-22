@@ -1,0 +1,61 @@
+[project]
+name = "platform-ci"
+repo = "https://github.com/srmccray/platform-ci.git"
+docs_dir = "docs/project"
+site_output = "dist/site"
+
+[architecture]
+file_length_limit = 500
+buffer_target = 10
+buffer_warning_threshold = 6
+
+components = [
+  { id = "core", name = "Shared Config Loader, Reporting Models & Git Helpers", path = "src/platform_ci/core" },
+  { id = "cli", name = "Unified platform-ci CLI Frontdoor", path = "src/platform_ci/cli" },
+  { id = "invariants", name = "File Length, DDD AST Purity, BC DAG, IDs, Registries, Links & Secrets", path = "src/platform_ci/invariants" },
+  { id = "supply_chain", name = "40-Char SHA Pins, Container Digests, npm/uv Guards & Cooldown Audit", path = "src/platform_ci/supply_chain" },
+  { id = "specops_guard", name = "Bidirectional PMaC Graph Verifier & PR SpecOps-Task Gate", path = "src/platform_ci/specops_guard" },
+  { id = "aws_preflight", name = "Resource-Scoped AWS IAM Simulator, cdk diff Detector & Mutation Gate", path = "src/platform_ci/aws_preflight" },
+  { id = "scaffold", name = "Polyrepo Service Bootstrap & Workflow Caller Templates", path = "src/platform_ci/scaffold" }
+]
+
+[vertical_slices]
+slices = [
+  { type = "spike", name = "Architectural Spike", prefix = "SPIKE:", requires_adr = true },
+  { type = "domain", name = "Domain Model & State Handlers" },
+  { type = "api", name = "Public API Contracts" },
+  { type = "ui", name = "User Interface & Component Stories" },
+  { type = "test", name = "Blackbox Frontdoor Test Suite" }
+]
+
+[quality]
+testing_style = "blackbox-frontdoor"
+require_bdd = true
+preflight = [
+  "uv lock --check",
+  "uv run spec-ops health",
+  "uv run spec-ops health --architecture",
+  "uv run ruff check src tests",
+  "uv run mypy src",
+  "uv run pytest"
+]
+
+[execution]
+agent_command = "agy --dangerously-skip-permissions -p {prompt}"
+agent_max_attempts = 3
+git_branch_prefix = "feat/"
+backlog_isolation = true
+
+target_agents = ["antigravity", "claude", "cursor"]
+
+[profiles]
+installed = ["core", "bdd", "ddd", "security"]
+version = "0.1.0"
+
+[security]
+secret_scanning = true
+lockfile_immutability = true
+enforce_lockfile = true
+sandbox_enabled = true
+allowed_commands = ["pytest", "git", "uv"]
+reporting_contact = "security@example.com"

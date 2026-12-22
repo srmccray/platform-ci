@@ -1,0 +1,14 @@
+# Delivery Roadmap
+
+## Milestone 1: Core Invariants & Supply-Chain CLI (`PRD-0001`, `PRD-0002`)
+- Implement `platform-ci invariants` (superset of `identity-service` + `movie-ranking-v2` file-limit, DDD AST purity, BC DAG, registry, link, and secret checks) driven by `[tool.platform_ci]`.
+- Implement `platform-ci supply-chain` and `platform-ci dependency-audit --cooldown-days 7` with support for `node_dirs` and `git+https://...#<40-char-sha>` (`platform-cdk`) dependencies.
+
+## Milestone 2: SpecOps Lifecycle, Mutation & AWS Preflight (`PRD-0003`, `PRD-0004`)
+- Port `specops_guard` (bidirectional graph + `SpecOps-Task` PR/commit gate), `mutation-gate` (`>=80%` mutmut kill score), `branch-protection`, and parameterized `aws-preflight` (resource-scoped IAM simulation + `cdk diff` replacement detector).
+
+## Milestone 3: Reusable GitHub Workflows & Composite Actions (`PRD-0005`)
+- Author `actions/setup-toolchain`, `actions/verify-lambda-container`, `actions/verify-cdk`, and `reusable-{deploy-serverless,mutation,canary,deploy-pages,dependency-audit}.yml` with 100% SHA/digest pinning.
+
+## Milestone 4: Service Bootstrap & Polyrepo Migration (`PRD-0006`)
+- Ship `platform-ci bootstrap` and migrate `platform-cdk`, `identity-service`, and `movie-ranking-v2` onto `srmccray/platform-ci@<40-char-sha>`.
