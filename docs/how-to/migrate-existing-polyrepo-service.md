@@ -1,0 +1,69 @@
+# How-To: Migrate an Existing Polyrepo Service
+
+This runbook documents the staged cutover of `movie-ranking-v2` (first), `identity-service` (second), and `platform-cdk` onto `platform-ci`, preserving branch-protection check names, zero-downtime Lambda `live` alias rollbacks, and `ADR-0013` runtime purity.
+
+---
+
+## Staged Cutover Order (`ADR-0015`)
+
+1. **Tag & record the release SHA in `platform-ci`** (`git rev-parse HEAD` on `main`).
+2. **Cut over `movie-ranking-v2` first**: validate SPA S3 two-tier caching, empty-bucket bootstrap, Postgres/Alembic SSM migrations (`DATABASE_URL_UNPOOLED`), and `specops-guard --verify-pr`.
+3. **Cut over `identity-service` second**: validate OIDC/JWKS smoke checks (`--check-oidc`), `identity-client` wheel/Git-SHA pins, and portal S3 sync (`--static-exclude-args`).
+4. **Cut over `platform-cdk`**: configure `node_dirs = ["."]` in `[tool.platform_ci.supply_chain]` and adopt `platform-ci invariants --all` + `supply-chain`.
+
+---
+
+## Consumer `pyproject.toml` Profiles
+
+### `movie-ranking-v2`
+
+```toml
+[tool.platform_ci.invariants]
+source_roots = ["src", "tests", "scripts", "alembic", "web", "infra"]
+grandfathered = ["web/src/api/schema.generated.ts"]
+bc_names = ["core", "composition", "catalog", "library", "analytics", "imports"]
+css_styles_dir = "web/src/styles"
+
+[tool.platform_ci.supply_chain]
+node_dirs = ["infra", "web"]
+cdn_html_globs = ["web/index.html"]
+git_sha_packages = ["identity-client"]
+
+[tool.platform_ci.aws]
+stack_prefix = "MovieRankingV2Stack"
+ssm_prefix = "movie-ranking-v2/prod"
+function_name = "movie-ranking-v2-api"
+ecr_repo_name = "movie-ranking-v2-api"
+bucket_prefix = "movierankingv2stack"
+```
+
+### `identity-service`
+
+```toml
+[tool.platform_ci.invariants]
+source_roots = ["src", "tests", "scripts", "alembic", "portal", "infra", "packages"]
+css_styles_dir = "portal/src/styles"
+
+[tool.platform_ci.supply_chain]
+node_dirs = ["infra", "portal"]
+cdn_html_globs = ["portal/**/*.html"]
+```
+
+---
+
+## What Stays Per-Repo
+
+Keep service-specific scripts in each consumer repo (they import service internals or manage per-service data/keys):
+
+- `scripts/export_openapi.py`
+- `scripts/dev.py` & `scripts/e2e_harness.py`
+- `scripts/bootstrap_ssm.py`
+- Domain scripts (`migrate_v1_to_v2.py`, `export_v1_ratings.py`, `register_oidc_client.py`, `rotate_signing_key.py`, `seed_clients.py`)
+
+---
+
+## Upstream-First SHA Bump & Cooldown Workflow (`ADR-0014`, `ADR-0015`)
+
+1. Land workflow/CLI changes in `platform-ci` `main` first and obtain the new 40-char commit SHA.
+2. In the consumer repo, update `[tool.uv.sources] platform-ci = { ..., rev = "<new-40-sha>" }`, run `uv lock`, and update caller `uses: srmccray/platform-ci/.github/workflows/reusable-*.yml@<new-40-sha>` (or re-run `platform-ci bootstrap --force --ci-sha <new-40-sha>`).
+3. For periodic dependency updates, run `uv run platform-ci dependency-audit --cooldown-days 7 --json` to generate `uv lock --upgrade --exclude-newer <utc_cutoff>` commands.

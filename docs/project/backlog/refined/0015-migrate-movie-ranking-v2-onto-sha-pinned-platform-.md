@@ -1,28 +1,27 @@
 ---
 id: '0015'
 title: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI
-status: Proposed
-created: 2026-12-23
-target_bc: scaffold
+status: Refined
 dependencies:
-  - TASK-0012
-  - TASK-0013
-  - TASK-0014
+- TASK-0012
+- TASK-0013
+- TASK-0014
 governing_adrs:
-  - ADR-0003
-  - ADR-0005
-  - ADR-0011
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0003
+- ADR-0005
+- ADR-0011
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0005
-  - PRD-0006
-  - PRD-0007
+- PRD-0005
+- PRD-0006
+- PRD-0007
 governing_stories:
-  - US-0007
-  - US-0008
-  - US-0009
+- US-0007
+- US-0008
+- US-0009
+target_bc: scaffold
 ---
 
 # TASK-0015: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI

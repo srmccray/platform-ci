@@ -2,3 +2,4 @@
 {"event": "task_unblocked", "task_id": "TASK-0012", "target_bc": "cli", "priority_rank": 12}
 {"event": "task_unblocked", "task_id": "TASK-0013", "target_bc": "scaffold", "priority_rank": 13}
 {"event": "task_unblocked", "task_id": "TASK-0014", "target_bc": "scaffold", "priority_rank": 14}
+{"event": "task_unblocked", "task_id": "TASK-0015", "target_bc": "scaffold", "priority_rank": 15}

@@ -40,6 +40,6 @@ component: scaffold
 ## Implementing Backlog Tasks
 
 - [`TASK-0010`: Zero-dependency HTTP smoke checker Lambda smoke harness and static docs builder](../../backlog/complete/0010-zero-dependency-http-smoke-checker-lambda-smoke-ha.md)
-- [`TASK-0014`: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks](../../backlog/refined/0014-diataxis-polyrepo-migration-guides-cli-reference-s.md)
-- [`TASK-0015`: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0015-migrate-movie-ranking-v2-onto-sha-pinned-platform-.md)
+- [`TASK-0014`: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks](../../backlog/complete/0014-diataxis-polyrepo-migration-guides-cli-reference-s.md)
+- [`TASK-0015`: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/refined/0015-migrate-movie-ranking-v2-onto-sha-pinned-platform-.md)
 - [`TASK-0016`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0016-migrate-identity-service-onto-sha-pinned-platform-.md)
