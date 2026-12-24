@@ -153,7 +153,7 @@ def then_pre_push(repo: Path, rcs: dict[str, int]) -> None:
     assert rcs == {"install": 0, "check": 0, "drift": 1}
     assert (repo / ".git" / "hooks" / "pre-push").read_text(
         encoding="utf-8"
-    ) == "#!/usr/bin/env sh\nset -eu\nnpm test\n"
+    ) == render_pre_push(["npm test"])
 
 
 def test_unconfigured_repos_get_byte_identical_default_hooks(tmp_path: Path) -> None:
@@ -176,8 +176,8 @@ command = (
 @given(st.lists(command, min_size=1, max_size=6))
 def test_rendered_pre_push_runs_each_command_once_in_order(commands: list[str]) -> None:
     rendered = render_pre_push(commands)
-    assert rendered.startswith("#!/usr/bin/env sh\nset -eu\n")
-    assert rendered.splitlines()[2:] == commands
+    assert rendered.startswith("#!/usr/bin/env sh\nset -eu\nunset GIT_DIR ")
+    assert rendered.splitlines()[3:] == commands
 
 
 def test_head_resolution_uses_filename_ids_and_requires_refined_status(tmp_path: Path) -> None:

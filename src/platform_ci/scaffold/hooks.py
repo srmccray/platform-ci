@@ -10,26 +10,53 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from platform_ci.core.config import DEFAULT_PRE_PUSH_COMMANDS
+
+_GIT_REPO_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_PREFIX",
+)
+# Git runs hooks with these set; any command that creates its own repositories
+# (a consumer test suite, ``git init`` in a temp dir) would otherwise act on the
+# host repository. Commands that need git rediscover it from the work-tree root.
+UNSET_GIT_ENV = "unset " + " ".join((*_GIT_REPO_VARS, "GIT_INDEX_FILE")) + "\n"
+# commit-msg keeps GIT_INDEX_FILE: `specops-guard --verify-commit-msg` reads
+# `git diff --cached`, which must see the temporary index of `git commit -a`.
+UNSET_GIT_ENV_KEEP_INDEX = "unset " + " ".join(_GIT_REPO_VARS) + "\n"
+
+_SHEBANG = "#!/usr/bin/env sh\nset -eu\n"
+
+
+def render_pre_push(commands: Sequence[str]) -> str:
+    """Render the pre-push hook running each command in order (fail-fast), git env cleared."""
+    return _SHEBANG + UNSET_GIT_ENV + "".join(f"{c}\n" for c in commands)
+
+
 HOOK_TEMPLATES: Mapping[str, str] = {
     "pre-commit": (
-        "#!/usr/bin/env sh\n"
-        "set -eu\n"
-        'BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null || true)\n'
-        'case "$BRANCH" in\n'
+        _SHEBANG
+        + "BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null || true)\n"
+        "STAGED=$(git diff --cached --name-only 2>/dev/null || true)\n"
+        "STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep '\\.sh$' || true)\n"
+        + UNSET_GIT_ENV
+        + 'case "$BRANCH" in\n'
         "    main|master|chore/*|sync/*)\n"
         "        ;;\n"
         "    *)\n"
-        "        STAGED_BACKLOG=$(git diff --cached --name-only 2>/dev/null | grep '^docs/project/backlog/' || true)\n"
+        "        STAGED_BACKLOG=$(printf '%s\\n' \"$STAGED\" | grep '^docs/project/backlog/' || true)\n"
         '        if [ -n "$STAGED_BACKLOG" ]; then\n'
         '            echo "Invariant Violation (ADR-0005): Feature branches must not modify docs/project/backlog/." >&2\n'
         "            exit 1\n"
         "        fi\n"
         "        ;;\n"
         "esac\n"
-        "if git diff --cached --name-only 2>/dev/null | grep -q -E '^(uv\\.lock|pyproject\\.toml)$'; then\n"
+        "if printf '%s\\n' \"$STAGED\" | grep -q -E '^(uv\\.lock|pyproject\\.toml)$'; then\n"
         "    uv lock --check\n"
         "fi\n"
-        "STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep '\\.sh$' || true)\n"
         "for sh_file in $STAGED_SH; do\n"
         '    if [ -f "$sh_file" ] && ! bash -n "$sh_file"; then\n'
         '        echo "Shell Syntax Violation: $sh_file failed bash -n." >&2\n'
@@ -41,24 +68,12 @@ HOOK_TEMPLATES: Mapping[str, str] = {
         "uv run platform-ci specops-guard --check-graph\n"
     ),
     "commit-msg": (
-        "#!/usr/bin/env sh\n"
-        "set -eu\n"
-        'uv run platform-ci specops-guard --verify-commit-msg "$1"\n'
+        _SHEBANG
+        + UNSET_GIT_ENV_KEEP_INDEX
+        + 'uv run platform-ci specops-guard --verify-commit-msg "$1"\n'
     ),
-    "pre-push": (
-        "#!/usr/bin/env sh\n"
-        "set -eu\n"
-        "uv lock --check\n"
-        "uv run ruff check src tests\n"
-        "uv run mypy src\n"
-        "uv run pytest\n"
-    ),
+    "pre-push": render_pre_push(DEFAULT_PRE_PUSH_COMMANDS),
 }
-
-
-def render_pre_push(commands: Sequence[str]) -> str:
-    """Render the pre-push hook running each command in order (fail-fast)."""
-    return "#!/usr/bin/env sh\nset -eu\n" + "".join(f"{c}\n" for c in commands)
 
 
 def render_hook_templates(pre_push: Sequence[str] | None = None) -> dict[str, str]:

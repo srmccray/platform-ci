@@ -1,18 +1,17 @@
 ---
 id: '0022'
-title: "Clear inherited GIT_DIR and related variables in generated git hooks"
-status: Refined
-created: 2026-12-24
-target_bc: scaffold
+title: Clear inherited GIT_DIR and related variables in generated git hooks
+status: Complete
 dependencies:
-  - TASK-0021
+- TASK-0021
 governing_adrs:
-  - ADR-0005
+- ADR-0005
 governing_prds:
-  - PRD-0006
+- PRD-0006
 governing_stories:
-  - US-0004
-  - US-0008
+- US-0004
+- US-0008
+target_bc: scaffold
 ---
 
 # TASK-0022: Clear inherited GIT_DIR and related variables in generated git hooks
