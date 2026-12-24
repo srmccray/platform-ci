@@ -126,7 +126,7 @@ jobs:
               - 'alembic/**'
               - 'alembic.ini'
             static:
-              - '${{ inputs.static-dir || "static" }}/**'
+              - "${{ inputs.static-dir || 'static' }}/**"
             runtime:
               - 'src/**'
               - 'Dockerfile'
@@ -207,8 +207,11 @@ jobs:
       - name: Run Alembic migrations via SSM
         if: steps.check_aws.outputs.configured == 'true' && inputs.run-migrations && steps.scope.outputs.run_alembic == 'true'
         run: |
-          DB_URL=$(aws ssm get-parameter --name "/${{ inputs.ssm-prefix }}/DATABASE_URL_UNPOOLED" --with-decryption --query 'Parameter.Value' --output text 2>/dev/null || \
-            aws ssm get-parameter --name "/${{ inputs.ssm-prefix }}/DATABASE_URL" --with-decryption --query 'Parameter.Value' --output text)
+          SSM_P="${{ inputs.ssm-prefix }}"
+          SSM_P="/${SSM_P#/}"
+          SSM_P="${SSM_P%/}"
+          DB_URL=$(aws ssm get-parameter --name "${SSM_P}/DATABASE_URL_UNPOOLED" --with-decryption --query 'Parameter.Value' --output text 2>/dev/null || \
+            aws ssm get-parameter --name "${SSM_P}/DATABASE_URL" --with-decryption --query 'Parameter.Value' --output text)
           DATABASE_URL="$DB_URL" uv run alembic upgrade head
       - name: Sync static assets to S3 with two-tier caching
         if: steps.check_aws.outputs.configured == 'true' && inputs.static-dir != '' && (steps.scope.outputs.run_static == 'true' || steps.stack.outputs.needs_static_bootstrap == 'true')
