@@ -45,5 +45,6 @@ component: cli
 
 - [`TASK-0011`: SHA-pinned composite actions and dogfooded platform-ci workflow self-gates](../../backlog/complete/0011-sha-pinned-composite-actions-and-dogfooded-platfor.md)
 - [`TASK-0012`: Reusable serverless deploy mutation canary pages and dependency-audit workflows](../../backlog/complete/0012-reusable-serverless-deploy-mutation-canary-pages-a.md)
-- [`TASK-0015`: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/refined/0015-migrate-movie-ranking-v2-onto-sha-pinned-platform-.md)
-- [`TASK-0016`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0016-migrate-identity-service-onto-sha-pinned-platform-.md)
+- [`TASK-0016`: Harden composite actions and reusable workflows for native ARM64 and movie-ranking-v2 deploy parity](../../backlog/proposed/0016-harden-actions-and-reusable-workflows-for-native-a.md)
+- [`TASK-0017`: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci](../../backlog/proposed/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
+- [`TASK-0018`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0018-migrate-identity-service-onto-sha-pinned-platform-.md)

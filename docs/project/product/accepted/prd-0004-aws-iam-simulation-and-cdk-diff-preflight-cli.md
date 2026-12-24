@@ -40,3 +40,4 @@ component: aws_preflight
 ## Implementing Backlog Tasks
 
 - [`TASK-0009`: CDK diff replacement detector and lazy-boto3 resource-scoped IAM simulator](../../backlog/complete/0009-cdk-diff-replacement-detector-and-lazy-boto3-resou.md)
+- [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/refined/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)

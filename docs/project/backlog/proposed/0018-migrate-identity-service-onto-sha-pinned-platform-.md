@@ -1,11 +1,11 @@
 ---
-id: '0016'
+id: '0018'
 title: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI
 status: Proposed
 created: 2026-12-23
 target_bc: scaffold
 dependencies:
-  - TASK-0015
+  - TASK-0017
 governing_adrs:
   - ADR-0003
   - ADR-0005
@@ -23,10 +23,10 @@ governing_stories:
   - US-0009
 ---
 
-# TASK-0016: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI
+# TASK-0018: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI
 
 ## Summary
-Execute the second consumer cutover (`identity-service`, gated after `TASK-0015` succeeds) onto 40-char SHA-pinned `srmccray/platform-ci` (`ADR-0015`): add an `identity-service` consumer-profile parity test in `platform-ci`, then open the downstream SpecOps task in `identity-service` pinning `platform-ci` in `[dependency-groups] dev`, configuring `[tool.platform_ci]` (`node_dirs=["infra"]`, `cdn_html_globs=["portal/**/*.html"]`, `IdentityServiceStack`, `PortalBucketName`, `portal/`), deleting duplicated `scripts/*.py` + `scripts/hooks/*`, installing `pre-commit` + `commit-msg` + `pre-push` via `platform-ci hooks install`, enabling `specops-guard` + DDD AST + resource-scoped S3 IAM simulation, and swapping workflows to thin `reusable-*.yml` callers (`check-oidc: true`) while preserving `SpecOps Invariant & Health Check`, `Test & SpecOps Gate`, and `PostgreSQL Alembic Migration Gate`. Keep all files strictly under 400 lines per file (ADR-0002).
+Execute the second consumer cutover (`identity-service`, gated after `TASK-0017` succeeds) onto 40-char SHA-pinned `srmccray/platform-ci` (`ADR-0015`): add an `identity-service` consumer-profile parity test in `platform-ci`, then open the downstream SpecOps task in `identity-service` pinning `platform-ci` in `[dependency-groups] dev`, configuring `[tool.platform_ci]` (`node_dirs=["infra"]`, `cdn_html_globs=["portal/**/*.html"]`, `IdentityServiceStack`, `PortalBucketName`, `portal/`), deleting duplicated `scripts/*.py` + `scripts/hooks/*`, installing `pre-commit` + `commit-msg` + `pre-push` via `platform-ci hooks install`, enabling `specops-guard` + DDD AST + resource-scoped S3 IAM simulation, and swapping workflows to thin `reusable-*.yml` callers (`check-oidc: true`) while preserving `SpecOps Invariant & Health Check`, `Test & SpecOps Gate`, and `PostgreSQL Alembic Migration Gate`. Keep all files strictly under 400 lines per file (ADR-0002).
 
 ## Checkable Outcomes
 1. `uv run platform-ci invariants --all`, `uv run platform-ci supply-chain`, and `uv run platform-ci specops-guard --check-graph` pass on `identity-service` configuration with zero `uv export --no-dev` runtime bloat.
@@ -37,7 +37,7 @@ Execute the second consumer cutover (`identity-service`, gated after `TASK-0015`
 
 ```gherkin
 Scenario: Second consumer cutover of identity-service upgrades SpecOps and IAM gates without breaking status checks
-  Given TASK-0015 completed and identity-service configured with [dependency-groups] dev platform-ci SHA pin and [tool.platform_ci] overrides
+  Given TASK-0017 completed and identity-service configured with [dependency-groups] dev platform-ci SHA pin and [tool.platform_ci] overrides
   When Dev runs `uv run platform-ci invariants --all`, `uv run platform-ci supply-chain`, `uv run platform-ci specops-guard --check-graph`, and `uv run platform-ci hooks install --check`
   Then all checks exit 0, uv export --no-dev contains zero platform-ci packages, and OIDC smoke + branch-protection checks pass
 ```

@@ -45,3 +45,4 @@ component: supply_chain
 - [`TASK-0004`: GitHub Actions SHA container digest and Dockerfile wheel-hash verifier](../../backlog/complete/0004-github-actions-sha-container-digest-and-dockerfile.md)
 - [`TASK-0005`: Node exact and Git-SHA pinning cross-file SHA sync zero-uvx zero-CDN and CLI](../../backlog/complete/0005-node-exact-and-git-sha-pinning-cross-file-sha-sync.md)
 - [`TASK-0006`: Release-age cooldown cutoff calculator and read-only dependency-audit CLI](../../backlog/complete/0006-release-age-cooldown-cutoff-calculator-and-read-on.md)
+- [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/refined/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
