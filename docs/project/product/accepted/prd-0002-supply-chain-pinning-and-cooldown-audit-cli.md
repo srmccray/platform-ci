@@ -19,9 +19,9 @@ component: supply_chain
 
 ## What good looks like
 
-1. `uv run platform-ci supply-chain` validates 40-char hex SHA pins on all GitHub Actions `uses:` lines (including `org/repo/.github/workflows/*@<sha>` and `org/repo/actions/*@<sha>`), forbids `version: "latest"`, and requires `@sha256:` digests in `Dockerfile`, `.github/workflows/*.yml`, and `*compose*.y*ml`.
-2. Container wheel checks forbid `--no-hashes` and require `--require-hashes` on `uv pip install`.
-3. Node checks iterate over configured `node_dirs` (e.g., `["infra"]`, `["infra", "web"]`), verifying exact `X.Y.Z` pins **or** `git+https://...#<40-char-sha>` dependencies, committed `package-lock.json`, and `.npmrc` containing `ignore-scripts=true`, `save-exact=true`, and `package-lock=true`.
+1. `uv run platform-ci supply-chain` validates 40-char hex SHA pins on all GitHub Actions `uses:` lines (across `.github/workflows/*.y*ml`, `.github/actions/**/*.y*ml`, and top-level `actions/**/*.y*ml`), forbids `version: "latest"`, and requires `@sha256:` digests in `Dockerfile`, `.github/workflows/*.yml`, and `*compose*.y*ml`.
+2. Container wheel checks forbid `--no-hashes` and require `--require-hashes` on `uv pip install`, while configurable `git_sha_packages` verify cross-file 40-char Git SHA parity across `pyproject.toml`, `uv.lock`, and `Dockerfile`.
+3. Node checks iterate over configured `node_dirs` (including `"."` for pure CDK packages like `platform-cdk`, `["infra"]`, or `["infra", "web"]`), verifying exact `X.Y.Z` pins **or** `git+https://...#<40-char-sha>` dependencies, committed `package-lock.json`, and `.npmrc` containing `ignore-scripts=true`, `save-exact=true`, and `package-lock=true`.
 4. Zero bare `uvx` calls in workflows, hooks, or `specops.toml`, and zero external `http(s)://` `<script>`/`<link>` tags in configured static HTML globs (`portal/**/*.html`, `web/index.html`).
 5. `uv run platform-ci dependency-audit --cooldown-days 7` prints the exact ISO-8601 UTC cutoff timestamp and `uv lock --exclude-newer` / `npm` review commands.
 
@@ -37,8 +37,11 @@ component: supply_chain
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0002`: Enforce Action SHAs container digests npm pins and zero-CDN rules](../../user_stories/accepted/us-0002-enforce-action-shas-container-digests-npm-pins-and.md)
+- [`US-0003`: Compute release-age cooldown cutoffs and read-only audit commands](../../user_stories/accepted/us-0003-compute-release-age-cooldown-cutoffs-and-read-only.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0004`: GitHub Actions SHA container digest and Dockerfile wheel-hash verifier](../../backlog/refined/0004-github-actions-sha-container-digest-and-dockerfile.md)
+- [`TASK-0005`: Node exact and Git-SHA pinning cross-file SHA sync zero-uvx zero-CDN and CLI](../../backlog/refined/0005-node-exact-and-git-sha-pinning-cross-file-sha-sync.md)
+- [`TASK-0006`: Release-age cooldown cutoff calculator and read-only dependency-audit CLI](../../backlog/refined/0006-release-age-cooldown-cutoff-calculator-and-read-on.md)

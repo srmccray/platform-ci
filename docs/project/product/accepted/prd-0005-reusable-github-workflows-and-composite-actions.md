@@ -39,8 +39,11 @@ component: cli
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0007`: Compose service CI and serverless deploys from SHA-pinned actions and reusable workflows](../../user_stories/accepted/us-0007-compose-service-ci-and-serverless-deploys-from-sha.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0011`: SHA-pinned composite actions and dogfooded platform-ci workflow self-gates](../../backlog/proposed/0011-sha-pinned-composite-actions-and-dogfooded-platfor.md)
+- [`TASK-0012`: Reusable serverless deploy mutation canary pages and dependency-audit workflows](../../backlog/proposed/0012-reusable-serverless-deploy-mutation-canary-pages-a.md)
+- [`TASK-0015`: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0015-migrate-movie-ranking-v2-onto-sha-pinned-platform-.md)
+- [`TASK-0016`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0016-migrate-identity-service-onto-sha-pinned-platform-.md)

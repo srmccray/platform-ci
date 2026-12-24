@@ -21,13 +21,17 @@ This reference captures the cross-repository audit conducted across `identity-se
 
 | Capability | `identity-service` | `movie-ranking-v2` | Target Module in `platform-ci` |
 |---|---|---|---|
-| File limits, IDs, registries, links | `scripts/ci_invariants.py` (`src`, `packages`, `portal`, `infra`) | `scripts/ci_invariants.py` (+ `warn_lines=400`, `grandfathered`, AST DDD purity, BC DAG, `PRIORITY.md` sync, secret regexes) | `platform_ci.invariants` (`PRD-0001`) |
-| Supply-chain pinning | `scripts/supply_chain_invariants.py` (`infra/` only, `portal/**/*.html`) | `scripts/supply_chain_invariants.py` (`infra/` + `web/`, `web/index.html`) | `platform_ci.supply_chain` (`PRD-0002`, + `git+#<40-sha>` npm support) |
+| File limits, IDs, registries, links | `scripts/ci_invariants.py` (`src`, `packages`, `portal`, `infra`) | `scripts/ci_invariants.py` (+ `warn_lines=400`, `grandfathered`, `[tool.mutmut] only_mutate` sync, AST DDD purity, BC DAG, CSS `var(--token)`, `PRIORITY.md` sync, secret regexes) | `platform_ci.invariants` (`PRD-0001`) |
+| Supply-chain pinning | `scripts/supply_chain_invariants.py` (`infra/` only, `portal/**/*.html`) | `scripts/supply_chain_invariants.py` (`infra/` + `web/`, `web/index.html`, `identity-client` Git-SHA drift) | `platform_ci.supply_chain` (`PRD-0002`, + top-level `actions/`, root `"."` `node_dirs` for `platform-cdk`, `git+#<40-sha>` npm, configurable `git_sha_packages`) |
 | Cooldown audit | `scripts/dependency_audit.py` | **Missing** | `platform_ci.supply_chain` (`PRD-0002`) |
 | SpecOps graph & PR gate | **Missing** | `scripts/specops_guard.py` | `platform_ci.specops_guard` (`PRD-0003`) |
-| Mutmut score gate | `scripts/check_mutation_score.py` | Identical copy | `platform_ci.aws_preflight` / `specops_guard` (`PRD-0003`) |
+| Mutmut score gate | `scripts/check_mutation_score.py` | Identical copy | `platform_ci.specops_guard` (`PRD-0003`) |
 | Branch protection | `scripts/verify_branch_protection.py` | Identical copy | `platform_ci.specops_guard` (`PRD-0003`) |
 | IAM sim & `cdk diff` | `scripts/simulate_deploy_iam.py` (no resource ARNs, no S3) | `scripts/simulate_deploy_iam.py` (+ `default_action_resources`, S3 actions, hardcoded movie-ranking names) | `platform_ci.aws_preflight` (`PRD-0004`, parameterized) |
+| HTTP smoke check | `scripts/smoke_check.py` (`/healthz`, JWKS, OIDC discovery, portal HTML) | `scripts/smoke_check.py` (`/healthz?check_db=true`, SPA HTML) | `platform_ci.scaffold` (`PRD-0007`, stdlib `platform-ci smoke-check`) |
+| Lambda container/zip smoke | `scripts/lambda_smoke.py` (`/healthz`, OIDC, `--zip` size budget) | `scripts/lambda_smoke.py` (`/healthz`) | `platform_ci.scaffold` (`PRD-0007`, `platform-ci lambda-smoke` + `actions/verify-lambda-container/lambda_smoke.py`) |
+| Static Diataxis docs builder | `scripts/build_docs.py` (+ optional `openapi.json` export) | `scripts/build_docs.py` (GFM tables + Diataxis nav + `openapi.json` copy) | `platform_ci.scaffold` (`PRD-0007`, stdlib `platform-ci build-docs`) |
+| Git hooks & installer | `scripts/install_hooks.sh` (`--repo`, `--check`, `git rev-parse --git-path hooks`) + `hooks/{pre-commit,pre-push}` | `scripts/install_hooks.sh` + `hooks/{pre-commit,commit-msg,pre-push}` | `platform_ci.scaffold` (`PRD-0006`, `platform-ci hooks install [--repo] [--check]`) |
 
 ---
 
@@ -75,3 +79,14 @@ cdn_html_globs = ["web/index.html"]
 ```
 
 Caller workflows reference `srmccray/platform-ci/.github/workflows/reusable-*.yml@<40-char-sha>`.
+
+---
+
+## 5. Explicit Service-Specific Boundary — What Stays Per-Repo
+
+The following scripts are intentionally **not** extracted into `platform-ci` because they import service-specific FastAPI/SQLAlchemy/domain internals or manage one-off data/credential operations:
+
+- `scripts/export_openapi.py`: Imports the service's own FastAPI `composition` module to emit `openapi.json`.
+- `scripts/dev.py` & `scripts/e2e_harness.py`: Local Postgres/sandbox orchestration and Playwright test fixtures tailored to each service's schema and seeded users.
+- `scripts/bootstrap_ssm.py`: Service-specific SSM Parameter Store keys and secrets layout.
+- Domain data & key scripts (`migrate_v1_to_v2.py`, `export_v1_ratings.py`, `register_oidc_client.py`, `rotate_signing_key.py`, `seed_clients.py`): Business-domain operations owned by `movie-ranking-v2` and `identity-service`.

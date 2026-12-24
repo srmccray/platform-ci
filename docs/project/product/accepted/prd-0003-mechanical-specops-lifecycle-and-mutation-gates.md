@@ -36,8 +36,9 @@ component: specops_guard
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0004`: Enforce SpecOps graph integrity active task provenance mutation score and branch protection](../../user_stories/accepted/us-0004-enforce-specops-graph-integrity-active-task-proven.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0007`: Bidirectional SpecOps graph verifier and active Refined SpecOps-Task gate](../../backlog/refined/0007-bidirectional-specops-graph-verifier-and-active-re.md)
+- [`TASK-0008`: Mutmut score parser gate parameterized branch protection and specops_guard CLI](../../backlog/refined/0008-mutmut-score-parser-gate-parameterized-branch-prot.md)

@@ -35,8 +35,8 @@ component: aws_preflight
 
 ## Linked User Stories
 
-<!-- Added when decomposed into vertical slices -->
+- [`US-0005`: Detect cdk diff replacements and simulate resource-scoped deploy IAM](../../user_stories/accepted/us-0005-detect-cdk-diff-replacements-and-simulate-resource.md)
 
 ## Implementing Backlog Tasks
 
-<!-- Added when decomposed into vertical slices -->
+- [`TASK-0009`: CDK diff replacement detector and lazy-boto3 resource-scoped IAM simulator](../../backlog/refined/0009-cdk-diff-replacement-detector-and-lazy-boto3-resou.md)

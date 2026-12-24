@@ -4,11 +4,14 @@
 - Implement `platform-ci invariants` (superset of `identity-service` + `movie-ranking-v2` file-limit, DDD AST purity, BC DAG, registry, link, and secret checks) driven by `[tool.platform_ci]`.
 - Implement `platform-ci supply-chain` and `platform-ci dependency-audit --cooldown-days 7` with support for `node_dirs` and `git+https://...#<40-char-sha>` (`platform-cdk`) dependencies.
 
-## Milestone 2: SpecOps Lifecycle, Mutation & AWS Preflight (`PRD-0003`, `PRD-0004`)
+## Milestone 2: SpecOps Lifecycle, Mutation, AWS Preflight & Shared Smoke/Docs (`PRD-0003`, `PRD-0004`, `PRD-0007`)
 - Port `specops_guard` (bidirectional graph + `SpecOps-Task` PR/commit gate), `mutation-gate` (`>=80%` mutmut kill score), `branch-protection`, and parameterized `aws-preflight` (resource-scoped IAM simulation + `cdk diff` replacement detector).
+- Extract zero-dependency `platform-ci smoke-check`, `platform-ci lambda-smoke`, and `platform-ci build-docs` (`PRD-0007`).
 
 ## Milestone 3: Reusable GitHub Workflows & Composite Actions (`PRD-0005`)
 - Author `actions/setup-toolchain`, `actions/verify-lambda-container`, `actions/verify-cdk`, and `reusable-{deploy-serverless,mutation,canary,deploy-pages,dependency-audit}.yml` with 100% SHA/digest pinning.
 
-## Milestone 4: Service Bootstrap & Polyrepo Migration (`PRD-0006`)
-- Ship `platform-ci bootstrap` and migrate `platform-cdk`, `identity-service`, and `movie-ranking-v2` onto `srmccray/platform-ci@<40-char-sha>`.
+## Milestone 4: Service Bootstrap, Worktree Hooks & Polyrepo Migration (`PRD-0006`)
+- Ship `platform-ci bootstrap` and worktree-safe `platform-ci hooks install [--repo] [--check]` and execute staged consumer cutovers onto `srmccray/platform-ci@<40-char-sha>`:
+  1. Migrate `movie-ranking-v2` first as the canary consumer (retaining `web/`/`infra/` checks, `SpecOps Invariant & Health Check` status-check name, and zero `--no-dev` Lambda bloat).
+  2. Migrate `identity-service` second after `movie-ranking-v2` cutover succeeds (enabling `specops-guard`, OIDC/JWKS smoke checks, and resource-scoped S3 IAM simulation while preserving required branch-protection check names).

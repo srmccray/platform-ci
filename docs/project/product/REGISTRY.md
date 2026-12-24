@@ -8,3 +8,4 @@
 | [`PRD-0004`](accepted/prd-0004-aws-iam-simulation-and-cdk-diff-preflight-cli.md) | AWS IAM Simulation and CDK Diff Preflight CLI | Accepted | Ops | `aws_preflight` |
 | [`PRD-0005`](accepted/prd-0005-reusable-github-workflows-and-composite-actions.md) | Reusable GitHub Workflows and Composite Actions | Accepted | Ops | `cli` |
 | [`PRD-0006`](accepted/prd-0006-polyrepo-service-bootstrap-and-ecosystem-docs.md) | Polyrepo Service Bootstrap and Ecosystem Docs | Accepted | Dev | `scaffold` |
+| [`PRD-0007`](accepted/prd-0007-shared-smoke-verification-and-static-docs-builder-cli.md) | Shared Smoke Verification and Static Docs Builder CLI | Accepted | Ops | `scaffold` |
