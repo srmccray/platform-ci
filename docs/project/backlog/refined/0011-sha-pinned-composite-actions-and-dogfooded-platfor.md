@@ -1,24 +1,23 @@
 ---
 id: '0011'
 title: SHA-pinned composite actions and dogfooded platform-ci workflow self-gates
-status: Proposed
-created: 2026-12-23
-target_bc: cli
+status: Refined
 dependencies:
-  - TASK-0003
-  - TASK-0005
-  - TASK-0008
-  - TASK-0010
+- TASK-0003
+- TASK-0005
+- TASK-0008
+- TASK-0010
 governing_adrs:
-  - ADR-0004
-  - ADR-0010
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0004
+- ADR-0010
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0005
+- PRD-0005
 governing_stories:
-  - US-0007
+- US-0007
+target_bc: cli
 ---
 
 # TASK-0011: SHA-pinned composite actions and dogfooded platform-ci workflow self-gates

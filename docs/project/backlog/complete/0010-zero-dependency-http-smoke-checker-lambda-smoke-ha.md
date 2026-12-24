@@ -1,7 +1,9 @@
 ---
 id: '0010'
 title: Zero-dependency HTTP smoke checker Lambda smoke harness and static docs builder
-status: Refined
+status: Complete
+prs:
+  - "#10"
 governing_adrs:
 - ADR-0002
 - ADR-0003
