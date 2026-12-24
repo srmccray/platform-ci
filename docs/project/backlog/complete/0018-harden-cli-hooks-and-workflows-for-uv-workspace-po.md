@@ -1,7 +1,8 @@
 ---
 id: '0018'
 title: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity
-status: Refined
+status: Complete
+prs: ["srmccray/platform-ci#18"]
 created: 2026-12-23
 target_bc: scaffold
 dependencies:
