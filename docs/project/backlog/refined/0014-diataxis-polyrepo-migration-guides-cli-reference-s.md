@@ -1,25 +1,24 @@
 ---
 id: '0014'
 title: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks
-status: Proposed
-created: 2026-12-23
-target_bc: scaffold
+status: Refined
 dependencies:
-  - TASK-0010
-  - TASK-0012
-  - TASK-0013
+- TASK-0010
+- TASK-0012
+- TASK-0013
 governing_adrs:
-  - ADR-0001
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0001
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0006
-  - PRD-0007
+- PRD-0006
+- PRD-0007
 governing_stories:
-  - US-0006
-  - US-0007
-  - US-0008
+- US-0006
+- US-0007
+- US-0008
+target_bc: scaffold
 ---
 
 # TASK-0014: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks

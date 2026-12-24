@@ -1,4 +1,4 @@
-"""CLI registration for scaffold subcommands (smoke-check, lambda-smoke, build-docs)."""
+"""CLI registration for scaffold subcommands (smoke-check, lambda-smoke, build-docs, hooks, bootstrap)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,9 @@ import json
 import sys
 from pathlib import Path
 
+from platform_ci.scaffold.bootstrap import bootstrap_repository
 from platform_ci.scaffold.docs_builder import build_static_site
+from platform_ci.scaffold.hooks import install_git_hooks
 from platform_ci.scaffold.lambda_smoke import DEFAULT_MAX_ZIP_MB, run_lambda_smoke
 from platform_ci.scaffold.smoke import run_smoke_checks
 
@@ -66,8 +68,42 @@ def _run_build_docs(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_hooks(args: argparse.Namespace) -> int:
+    repo_dir = Path(args.repo).resolve()
+    try:
+        report = install_git_hooks(repo_dir, check_only=bool(args.check))
+    except ValueError as exc:
+        sys.stderr.write(f"FAIL: {exc}\n")
+        return 1
+    output = report.to_json() if args.json else report.format_text()
+    stream = sys.stdout if (args.json or report.compliant) else sys.stderr
+    stream.write(output + "\n")
+    return 0 if report.compliant else 1
+
+
+def _run_bootstrap(args: argparse.Namespace) -> int:
+    target = Path(args.dir).resolve()
+    try:
+        report = bootstrap_repository(
+            target,
+            ci_sha=args.ci_sha,
+            service_name=args.service_name,
+            stack_name=args.stack_name,
+            check_only=bool(args.check),
+            dry_run=bool(args.dry_run),
+            force=bool(args.force),
+        )
+    except ValueError as exc:
+        sys.stderr.write(f"FAIL: {exc}\n")
+        return 1
+    output = report.to_json() if args.json else report.format_text()
+    stream = sys.stdout if (args.json or report.compliant) else sys.stderr
+    stream.write(output + "\n")
+    return 0 if report.compliant else 1
+
+
 def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    """Register smoke-check, lambda-smoke, and build-docs subcommands."""
+    """Register smoke-check, lambda-smoke, build-docs, hooks, and bootstrap subcommands."""
     smoke = subparsers.add_parser("smoke-check", help="Run zero-dep HTTP smoke checks.")
     smoke.add_argument("--base-url", required=True, help="Target service base URL.")
     smoke.add_argument("--check-db", action="store_true", help="Require DB readiness on /healthz.")
@@ -95,3 +131,21 @@ def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]
     docs.add_argument("--site-title", default="Documentation", help="HTML page title prefix.")
     docs.add_argument("--openapi-file", default=None, help="Optional openapi.json to copy.")
     docs.set_defaults(handler=_run_build_docs)
+
+    hooks = subparsers.add_parser("hooks", help="Install or verify worktree-safe SpecOps git hooks.")
+    hooks.add_argument("action", nargs="?", choices=["install"], default="install")
+    hooks.add_argument("--repo", default=".", help="Target repository or worktree path.")
+    hooks.add_argument("--check", action="store_true", help="Verify hooks without modifying disk.")
+    hooks.add_argument("--json", action="store_true", help="Emit JSON output.")
+    hooks.set_defaults(handler=_run_hooks)
+
+    boot = subparsers.add_parser("bootstrap", help="Generate or check polyrepo CI & SpecOps scaffolding.")
+    boot.add_argument("--dir", default=".", help="Target repository directory.")
+    boot.add_argument("--ci-sha", required=True, help="40-char platform-ci commit SHA.")
+    boot.add_argument("--service-name", default="service-api", help="Service name for callers.")
+    boot.add_argument("--stack-name", default="ServiceStack", help="CDK stack name.")
+    boot.add_argument("--check", action="store_true", help="Verify templates without writing.")
+    boot.add_argument("--dry-run", action="store_true", help="Preview writes without mutating disk.")
+    boot.add_argument("--force", action="store_true", help="Overwrite existing drifted template files.")
+    boot.add_argument("--json", action="store_true", help="Emit JSON output.")
+    boot.set_defaults(handler=_run_bootstrap)

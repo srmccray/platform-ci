@@ -1,0 +1,121 @@
+"""Worktree-safe git hook installer and drift verifier for SpecOps repositories."""
+
+from __future__ import annotations
+
+import json
+import os
+import stat
+import subprocess
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+HOOK_TEMPLATES: Mapping[str, str] = {
+    "pre-commit": (
+        "#!/usr/bin/env sh\n"
+        "set -eu\n"
+        "uv run platform-ci invariants --all\n"
+        "uv run platform-ci supply-chain\n"
+    ),
+    "commit-msg": (
+        "#!/usr/bin/env sh\n"
+        "set -eu\n"
+        'uv run platform-ci specops-guard --verify-commit-msg "$1"\n'
+    ),
+    "pre-push": (
+        "#!/usr/bin/env sh\n"
+        "set -eu\n"
+        "uv lock --check\n"
+        "uv run ruff check src tests\n"
+        "uv run mypy src\n"
+        "uv run pytest\n"
+    ),
+}
+
+
+@dataclass(frozen=True)
+class HooksReport:
+    """Outcome of installing or verifying git hooks."""
+
+    hooks_dir: str
+    compliant: bool
+    installed: tuple[str, ...]
+    drifted: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        """Serialize report to a JSON-compatible dictionary."""
+        return {
+            "hooks_dir": self.hooks_dir,
+            "compliant": self.compliant,
+            "installed": list(self.installed),
+            "drifted": list(self.drifted),
+        }
+
+    def to_json(self) -> str:
+        """Serialize report to pretty-printed JSON."""
+        return json.dumps(self.to_dict(), indent=2)
+
+    def format_text(self) -> str:
+        """Format report as a single diagnostic summary line."""
+        status = "OK" if self.compliant else "FAIL"
+        return (
+            f"{status}: hooks dir={self.hooks_dir} "
+            f"(installed={len(self.installed)}, drifted={list(self.drifted)})"
+        )
+
+
+def resolve_git_hooks_dir(repo_dir: Path) -> Path:
+    """Resolve the active git hooks directory, supporting main checkouts and git worktrees."""
+    proc = subprocess.run(
+        ["git", "-C", str(repo_dir), "rev-parse", "--git-path", "hooks"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise ValueError(f"Not a git repository: {repo_dir}")
+    raw = Path(proc.stdout.strip())
+    return raw if raw.is_absolute() else (repo_dir / raw).resolve()
+
+
+def _is_executable(path: Path) -> bool:
+    return bool(path.stat().st_mode & stat.S_IXUSR)
+
+
+def install_git_hooks(
+    repo_dir: Path,
+    *,
+    check_only: bool = False,
+) -> HooksReport:
+    """Install or verify pre-commit, commit-msg, and pre-push hooks in repo_dir."""
+    hooks_dir = resolve_git_hooks_dir(repo_dir)
+    installed: list[str] = []
+    drifted: list[str] = []
+
+    if not check_only:
+        hooks_dir.mkdir(parents=True, exist_ok=True)
+
+    for name, content in HOOK_TEMPLATES.items():
+        target = hooks_dir / name
+        matches = (
+            target.is_file()
+            and target.read_text(encoding="utf-8") == content
+            and _is_executable(target)
+        )
+        if check_only:
+            if matches:
+                installed.append(name)
+            else:
+                drifted.append(name)
+        else:
+            if not matches:
+                target.write_text(content, encoding="utf-8")
+                os.chmod(target, 0o755)
+            installed.append(name)
+
+    return HooksReport(
+        hooks_dir=str(hooks_dir),
+        compliant=len(drifted) == 0,
+        installed=tuple(installed),
+        drifted=tuple(drifted),
+    )

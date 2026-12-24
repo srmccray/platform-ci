@@ -1,7 +1,9 @@
 ---
 id: '0013'
 title: Worktree-safe git hook installer and polyrepo service bootstrap CLI
-status: Refined
+status: Complete
+prs:
+  - "#13"
 dependencies:
 - TASK-0005
 - TASK-0008
