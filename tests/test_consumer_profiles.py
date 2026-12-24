@@ -277,7 +277,9 @@ def given_identity_service_repo(tmp_path: Path) -> dict[str, object]:
         repo / "Dockerfile",
         f"FROM public.ecr.aws/lambda/python:3.13@sha256:{digest} AS builder\n"
         "RUN uv pip install --python /var/lang/bin/python3 --target /opt/deps --require-hashes -r req.txt \\\n"
-        "    && uv pip install --python /var/lang/bin/python3 --target /opt/deps --no-deps ./packages/identity-client\n",
+        "    && uv pip install --python /var/lang/bin/python3 --target /opt/deps --no-deps ./packages/identity-client\n\n"
+        f"FROM public.ecr.aws/lambda/python:3.13@sha256:{digest}\n"
+        "COPY --from=builder /opt/deps /var/task\n",
     )
     _write(repo / "src/core/models.py", "X = 1\n")
     _write(repo / "src/composition/app.py", "from core import models\n")

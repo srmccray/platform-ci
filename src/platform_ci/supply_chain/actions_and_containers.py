@@ -130,7 +130,7 @@ def _check_dockerfile(dockerfile: Path) -> list[Finding]:
             )
         )
     joined = text.replace("\\\n", " ")
-    for cmd in re.split(r"&&|;", joined):
+    for cmd in re.split(r"&&|;|\n", joined):
         if "uv pip install" not in cmd:
             continue
         if "git+https://" in cmd:
