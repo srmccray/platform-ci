@@ -38,6 +38,7 @@ component: scaffold
 
 - [`US-0008`: Bootstrap a polyrepo service and sync worktree-safe SpecOps git hooks](../../user_stories/accepted/us-0008-bootstrap-a-polyrepo-service-and-sync-worktree-saf.md)
 - [`US-0009`: Migrate movie-ranking-v2 and then identity-service onto SHA-pinned platform-ci`](../../user_stories/accepted/us-0009-migrate-movie-ranking-v2-and-then-identity-service.md)
+- [`US-0010`: Onboard autonomous agents and new polyrepo projects with drift-checked documentation](../../user_stories/accepted/us-0010-onboard-autonomous-agents-and-new-polyrepo-projects.md)
 
 ## Implementing Backlog Tasks
 
@@ -47,3 +48,4 @@ component: scaffold
 - [`TASK-0017`: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci](../../backlog/complete/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
 - [`TASK-0018`: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity](../../backlog/complete/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)
 - [`TASK-0019`: Execute identity-service Milestone 6 cutover onto SHA-pinned platform-ci](../../backlog/complete/0019-execute-identity-service-milestone-6-cutover-onto-.md)
+- [`TASK-0020`: Author root README, AI agent polyrepo onboarding playbook, and drift-checked technical reference docs](../../backlog/refined/0020-author-root-readme-agent-polyrepo-onboarding-and-syn.md)

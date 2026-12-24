@@ -2,24 +2,30 @@
 
 `platform-ci` provides a pure-stdlib Python 3.13 CLI (`uv run platform-ci <subcommand>`) alongside `spec-ops` for PMaC lifecycle automation.
 
+**Exit Codes & Output**:
+- `0`: All requested checks/actions succeeded.
+- `1`: One or more invariant, supply-chain, SpecOps, smoke, or preflight gates failed.
+- `2`: Invalid CLI arguments (`argparse`).
+- Every verification/scaffolding subcommand (except `build-docs`) supports `--json` for machine-readable output.
+
 ---
 
 ## `platform-ci` Subcommands
 
 | Subcommand | Key Flags | Description |
 |---|---|---|
-| `invariants` | `[--repo-root DIR] [--all] [--files] [--ddd] [--dag] [--ids] [--registries] [--links] [--css] [--secrets] [--strict-warnings] [--json]` | Enforce `<500` line limits, DDD domain purity, `[tool.mutmut] only_mutate` sync, BC DAG acyclicity, PMaC IDs/registries/PRIORITY.md, Markdown links, CSS `var(--token)`, and secrets |
-| `supply-chain` | `[--repo-root DIR] [--actions] [--containers] [--node] [--git-sha] [--uvx] [--cdn] [--json]` | Verify 40-char Action SHAs, `@sha256:` image digests, `--require-hashes` wheels, exact npm pins, Git-SHA sync, zero bare `uvx`, and zero external CDNs |
-| `dependency-audit` | `[--cooldown-days N] [--package-manager {all,uv,npm}] [--emergency-cve ID] [--now ISO] [--json]` | Compute UTC `>= 7 day` release-age cooldown cutoff and emit read-only `uv`/`npm` refresh commands |
+| `invariants` | `[--repo-root DIR] [--all] [--file-limits] [--ddd] [--dag] [--ids] [--registries] [--links] [--css] [--secrets] [--strict-warnings] [--json]` | Enforce `<500` line limits, DDD domain purity, `[tool.mutmut] only_mutate` sync, BC DAG acyclicity, PMaC IDs/registries/`PRIORITY.md`, Markdown links, CSS `var(--token)`, and secrets |
+| `supply-chain` | `[--repo-root DIR] [--json]` | Verify 40-char Action SHAs, `@sha256:` image digests, `--require-hashes` wheels, exact npm pins, `git_sha_packages` SHA sync, zero bare `uvx`, and zero external CDNs |
+| `dependency-audit` | `[--repo-root DIR] [--cooldown-days N] [--allow-emergency-cve] [--run-audits] [--json]` | Compute UTC `>= 7 day` release-age cooldown cutoff, print read-only `uv`/`npm` refresh commands, and optionally run `pip-audit` + `npm audit` |
 | `specops-guard` | `[--repo-root DIR] [--check-graph] [--no-require-prs] [--verify-commit-msg FILE] [--verify-pr] [--base-ref REF] [--json]` | Verify Persona -> PRD -> Story -> Task -> ADR bidirectional graph and active `Refined` `SpecOps-Task:` trailers |
 | `mutation-gate` | `[--results-file FILE] [--min-score PCT] [--require-mutants] [--json]` | Parse `mutmut results` (counting `timeout` as killed) and enforce `>= 80%` mutant kill threshold |
 | `branch-protection` | `[--repo-root DIR] [--repo OWNER/REPO] [--branch NAME] [--required-check NAME] [--check] [--apply] [--json]` | Inspect or apply GitHub branch protection required status checks and `enforce_admins` via `gh api` |
-| `aws-preflight` | `[--repo-root DIR] [--check-diff-file FILE] [--fail-on-replacement] [--role-arn ARN] [--region R] [--stack-prefix P] [--ssm-prefix P] [--function-name F] [--ecr-repo-name E] [--bucket-prefix B] [--json]` | Detect destructive `cdk diff` replacements (ignoring `AWS::Lambda::Version`) and run lazy-`boto3` resource-scoped IAM simulation |
+| `aws-preflight` | `[--repo-root DIR] [--check-diff-file FILE] [--fail-on-replacement] [--role-arn ARN] [--region R] [--stack-prefix P] [--ssm-prefix P] [--function-name F] [--ecr-repo-name E] [--bucket-prefix B] [--bucket-name NAME] [--distribution-id ID] [--json]` | Detect destructive `cdk diff` replacements (ignoring `AWS::Lambda::Version`) and run lazy-`boto3` resource-scoped IAM simulation |
 | `smoke-check` | `--base-url URL [--check-db] [--no-spa] [--check-oidc] [--retries N] [--retry-delay S] [--timeout S] [--json]` | Run stdlib `urllib.request` post-deploy checks on `/healthz`, root HTML, and optional OIDC/JWKS endpoints |
-| `lambda-smoke` | `[--handler-module MOD:FN] [--zip PATH] [--max-zip-mb MB] [--check-db] [--check-oidc] [--json]` | Verify Lambda zip archive size budget and offline API Gateway v2 `/healthz` + OIDC handler invocation |
+| `lambda-smoke` | `[--handler-module MOD:FN / --handler MOD:FN] [--zip PATH] [--max-zip-mb MB] [--check-db] [--check-oidc] [--default-test-env] [--env K=V] [--json]` | Verify Lambda zip archive size budget and offline API Gateway v2 `/healthz` + OIDC handler invocation |
 | `build-docs` | `[--docs-dir DIR] [--out DIR] [--base-url PREFIX] [--site-title TITLE] [--openapi-file FILE]` | Compile Diataxis Markdown (GFM tables, fenced code, rewritten `.html` links, optional `openapi.json`) to static HTML |
 | `hooks` | `[install] [--repo DIR] [--check] [--json]` | Install or verify worktree-safe POSIX `pre-commit`, `commit-msg`, and `pre-push` hooks using `git rev-parse --git-path hooks` |
-| `bootstrap` | `--dir DIR --ci-sha SHA40 [--service-name NAME] [--stack-name STACK] [--check] [--dry-run] [--force] [--json]` | Generate or verify `.github/dependabot.yml`, thin SHA-pinned workflow callers, `AGENTS.md` custom invariants, `scripts/hooks/*`, and ARM64 `Dockerfile` |
+| `bootstrap` | `[--dir DIR] --ci-sha SHA40 [--service-name NAME] [--stack-name STACK] [--check] [--dry-run] [--force] [--json]` | Generate or verify `.github/dependabot.yml`, thin SHA-pinned workflow callers, `AGENTS.md` custom invariants, `scripts/hooks/*`, and ARM64 `Dockerfile` |
 
 ---
 

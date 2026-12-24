@@ -11,3 +11,4 @@
 | `US-0007` | Compose service CI and serverless deploys from SHA-pinned actions and reusable workflows | Accepted | Ops | FEAT-WORK-07 | `PRD-0005` |
 | `US-0008` | Bootstrap a polyrepo service and sync worktree-safe SpecOps git hooks | Accepted | Dev | FEAT-SCAF-08 | `PRD-0006` |
 | `US-0009` | Migrate movie-ranking-v2 and then identity-service onto SHA-pinned platform-ci | Accepted | Dev | FEAT-SCAF-09 | `PRD-0006` |
+| `US-0010` | Onboard autonomous agents and new polyrepo projects with drift-checked documentation | Accepted | Dev | FEAT-SCAF-10 | `PRD-0006` |

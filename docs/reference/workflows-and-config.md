@@ -1,57 +1,89 @@
 # Workflows, Composite Actions & Configuration Reference
 
-## Consumer `pyproject.toml` Configuration
+Configure `platform-ci` strictly in `[dependency-groups] dev` (`ADR-0013`) and customize repository settings under `[tool.platform_ci.*]` in `pyproject.toml`.
 
-Configure `platform-ci` strictly in `[dependency-groups] dev` (`ADR-0013`) and customize repo-specific paths under `[tool.platform_ci.*]`:
+---
 
-```toml
-[dependency-groups]
-dev = ["platform-ci"]
+## `[tool.platform_ci.*]` Configuration Schema
 
-[tool.uv.sources]
-platform-ci = { git = "https://github.com/srmccray/platform-ci.git", rev = "<40-char-sha>" }
+### `[tool.platform_ci.invariants]` (`InvariantsConfig`)
 
-[tool.platform_ci.invariants]
-source_roots = ["src", "tests", "scripts", "alembic", "web", "infra"]
-grandfathered = ["web/src/api/schema.generated.ts"]
-bc_names = ["core", "composition", "catalog", "library"]
-css_styles_dir = "web/src/styles"
+| Field | Default | Purpose |
+|---|---|---|
+| `source_roots` | `["src", "tests", "scripts", "alembic", "web", "portal", "infra", "packages"]` | Top-level directories scanned for line limits and hygiene |
+| `source_exts` | `[".py", ".ts", ".tsx", ".js", ".mjs", ".css", ".html"]` | File extensions checked against `max_lines` / `warn_lines` |
+| `ignore_dirs` | `["node_modules", ".cdk.out", "__pycache__", ".venv", ".git", "dist", "site", "mutants", ".worktrees"]` | Directory names skipped during file scans |
+| `grandfathered` | `[]` | Relative file paths exempt from length limits |
+| `max_lines` | `499` | Hard maximum lines per file (`ADR-0002`) |
+| `warn_lines` | `400` | Proactive warning threshold |
+| `bc_names` | `["core", "invariants", "supply_chain", "specops_guard", "aws_preflight", "scaffold", "cli"]` | Bounded contexts checked for DDD/DAG boundaries |
+| `allowed_bc_deps` | `{}` | Mapping of `<bc> = ["dep_bc", ...]` enforcing DAG direction |
+| `extra_domain_modules` | `[]` | Additional pure-domain Python module paths outside `bc_names` |
+| `forbidden_domain_imports` | `["fastapi", "starlette", "sqlalchemy", "httpx", "boto3", "identity_client", "alembic"]` | Infrastructure packages banned from domain modules |
+| `css_styles_dir` | `"web/src/styles"` | Directory scanned for undefined CSS `var(--token)` references |
 
-[tool.platform_ci.supply_chain]
-node_dirs = ["infra", "web"]
-cdn_html_globs = ["web/index.html"]
-git_sha_packages = ["identity-client"]
+### `[tool.platform_ci.supply_chain]` (`SupplyChainConfig`)
 
-[tool.platform_ci.aws]
-region = "us-east-1"
-stack_prefix = "ServiceStack"
-ssm_prefix = "service/prod"
-function_name = "service-api"
-ecr_repo_name = "service-api"
-bucket_prefix = "servicestack"
+| Field | Default | Purpose |
+|---|---|---|
+| `node_dirs` | `["infra", "web"]` | Node directories requiring exact pins, `package-lock.json`, and `.npmrc` |
+| `cdn_html_globs` | `["web/index.html", "portal/**/*.html"]` | HTML files scanned for external `<script>` / `<link>` CDN URLs |
+| `git_sha_packages` | `[]` | Package names whose 40-char Git SHA must stay synced across `pyproject.toml`, `uv.lock`, `Dockerfile`, and workflows |
 
-[tool.platform_ci.branch_protection]
-repo = "srmccray/my-service"
-branch = "main"
-required_checks = ["SpecOps, Supply-Chain & Test Gate"]
-```
+### `[tool.platform_ci.specops_guard]` (`SpecopsGuardConfig`)
+
+| Field | Default | Purpose |
+|---|---|---|
+| `require_prs_on_complete` | `true` | Require `prs:` frontmatter entries on tasks in `docs/project/backlog/complete/` |
+
+### `[tool.platform_ci.aws]` (`AwsPreflightConfig`)
+
+| Field | Default | Purpose |
+|---|---|---|
+| `region` | `"us-east-1"` | AWS region for IAM simulation and CLI calls |
+| `stack_prefix` | `"ServiceStack"` | CloudFormation stack prefix (`aws-preflight`) |
+| `ssm_prefix` | `"service/prod"` | SSM Parameter Store prefix for secret ARNs |
+| `function_name` | `"service-api"` | Lambda function name for IAM resource scoping |
+| `ecr_repo_name` | `"service-api"` | ECR repository name for IAM resource scoping |
+| `bucket_prefix` | `"servicestack"` | Wildcard S3 bucket prefix fallback when `bucket_name` is empty |
+| `bucket_name` | `""` | Exact live S3 bucket name override |
+| `distribution_id` | `""` | Exact CloudFront distribution ID override |
+
+### `[tool.platform_ci.branch_protection]` (`BranchProtectionConfig`)
+
+| Field | Default | Purpose |
+|---|---|---|
+| `repo` | `""` | Target `owner/repo` slug (auto-detected when omitted) |
+| `branch` | `"main"` | Protected target branch |
+| `required_checks` | `["SpecOps Invariant & Health Check"]` | Required status check contexts verified/applied by `branch-protection` |
 
 ---
 
 ## Composite Actions (`actions/*`)
 
-- `actions/setup-toolchain/action.yml`: Installs SHA-pinned `uv` (`0.9.26`), Python (`3.13`), optional Node.js (`22`), and runs `uv sync --locked`.
-- `actions/verify-lambda-container/action.yml`: Sets up QEMU ARM64, builds with `--provenance=false`, runs standalone stdlib `lambda_smoke.py`, and scans with digest-pinned `aquasec/trivy:0.58.2@sha256:...`.
-- `actions/verify-cdk/action.yml`: Runs `npm ci --ignore-scripts`, `npm audit --audit-level=high`, tests, and `npx cdk synth --quiet`.
+| Action | Inputs (with defaults) | Behavior |
+|---|---|---|
+| `actions/setup-toolchain` | `python-version` (`"3.13"`), `uv-version` (`"0.9.26"`), `setup-node` (`"false"`), `node-version` (`"22"`), `node-cache-dependency-path` (`""`), `working-directory` (`"."`), `sync` (`"true"`), `sync-args` (`"--locked"`) | Installs SHA-pinned `uv`, Python, optional Node.js with npm cache, and runs `uv sync` |
+| `actions/verify-lambda-container` | `image-tag` (`"service-lambda:verify"`), `dockerfile` (`"Dockerfile"`), `context` (`"."`), `handler-module` (`"lambda_handler:handler"`), `use-qemu` (`"false"`), `python-bin` (`"/var/lang/bin/python3"`), `default-test-env` (`"true"`), `smoke-env` (`""`), `check-db` (`"false"`), `check-oidc` (`"false"`) | Optional QEMU setup, `docker build --platform linux/arm64 --provenance=false`, offline `lambda_smoke.py` invocation, and digest-pinned `aquasec/trivy` `CRITICAL` scan |
+| `actions/verify-cdk` | `working-directory` (`"infra"`), `node-version` (`"22"`), `test-command` (`"npm test"`), `synth-command` (`"npx cdk synth --quiet"`) | Runs `npm ci --ignore-scripts`, `npm audit --audit-level=high`, unit tests, and offline `cdk synth` |
 
 ---
 
 ## Reusable Workflows (`.github/workflows/reusable-*.yml`)
 
-| Workflow | Purpose | Required Inputs / Secrets |
-|---|---|---|
-| `reusable-deploy-serverless.yml` | PR `aws-preflight`, path-filtered CDK deploy, SSM `DATABASE_URL_UNPOOLED` Alembic migrations, two-tier S3 cache sync + empty-bucket bootstrap, ARM64 ECR push, Lambda `live` alias promotion + rollback | `stack-name`, `ssm-prefix`, `function-name`, `ecr-repo-name`; secret `AWS_DEPLOY_ROLE_ARN` |
-| `reusable-mutation.yml` | Runs `uv run mutmut run` and `platform-ci mutation-gate --require-mutants` | Optional `min-score` (`80`), `python-version` (`3.13`) |
-| `reusable-canary.yml` | Scheduled synthetic HTTP smoke canary via `platform-ci smoke-check` | `base-url`; optional `enable-smoke-check`, `check-db`, `check-oidc`, `retries` |
-| `reusable-deploy-pages.yml` | Compiles Diataxis docs (`platform-ci build-docs`) + optional OpenAPI export to GitHub Pages | `site-title`; optional `docs-dir`, `base-url`, `openapi-export-cmd`, `openapi-file` |
-| `reusable-dependency-audit.yml` | Computes `>= 7 day` cooldown cutoff and runs read-only `pip-audit` + `npm audit` | Optional `cooldown-days` (`7`), `node-dirs` (`infra`) |
+Reusable workflows intentionally omit top-level `concurrency:` so callers own concurrency groups cleanly. Callers must declare the `permissions:` required by downstream steps (`id-token: write`, `pages: write`, `pull-requests: read`).
+
+- **`reusable-deploy-serverless.yml`**
+  - Required inputs: `stack-name`, `ssm-prefix`, `function-name`, `ecr-repo-name`
+  - Optional inputs: `aws-region` (`us-east-1`), `bucket-output-key` (`SiteBucketName`), `lambda-output-key` (`LambdaFunctionName`), `distribution-output-key` (`DistributionId`), `ecr-uri-output-key` (`EcrRepositoryUri`), `url-output-key` (`DomainUrl`), `infra-dir` (`infra`), `static-dir` (`""`), `static-build-cmd` (`"npm run build"`, pass `""` for zero-build static folders), `static-exclude-args` (`""`), `run-migrations` (`true`), `enable-cdk-deploy` (`"true"`), `enable-smoke-check` (`"true"`), `domain-name` (`""`), `hosted-zone-id` (`""`), `acm-certificate-arn` (`""`), `ses-source-email` (`""`), `alert-email` (`""`), `smoke-base-url` (`""`), `smoke-check-db` (`true`), `smoke-check-oidc` (`false`), `container-check-oidc` (`false`), `handler-module` (`"lambda_handler:handler"`), `smoke-env` (`""`), `runner` (`"ubuntu-24.04-arm"`)
+  - Secrets: `AWS_DEPLOY_ROLE_ARN` (deploy + preflight fallback), `AWS_PREFLIGHT_ROLE_ARN` (optional dedicated read-only preflight role triggering IAM simulation)
+- **`reusable-canary.yml`**
+  - Required inputs: `base-url`
+  - Optional inputs: `enable-smoke-check` (`"true"`), `check-db` (`true`), `check-db-mode` (`"always"` \| `"never"` \| `"daily-hour"`), `check-db-hour-utc` (`"14"`), `dispatch-check-db` (`true`), `check-oidc` (`false`), `retries` (`"3"`), `timeout` (`"20"`)
+- **`reusable-deploy-pages.yml`**
+  - Required inputs: `site-title`
+  - Optional inputs: `docs-dir` (`docs`), `base-url` (`""`, defaults to `/<repo>/`), `openapi-export-cmd` (`""`), `openapi-file` (`""`)
+- **`reusable-mutation.yml`**
+  - Optional inputs: `min-score` (`"80"`), `python-version` (`"3.13"`)
+- **`reusable-dependency-audit.yml`**
+  - Optional inputs: `cooldown-days` (`"7"`), `node-dirs` (`infra`)

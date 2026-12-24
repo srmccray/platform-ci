@@ -41,12 +41,44 @@ bucket_prefix = "movierankingv2stack"
 
 ```toml
 [tool.platform_ci.invariants]
-source_roots = ["src", "tests", "scripts", "alembic", "portal", "infra", "packages"]
-css_styles_dir = "portal/src/styles"
+source_roots = ["src", "packages", "portal", "infra", "scripts"]
+bc_names = ["core", "audit", "identity", "authn", "authz", "tenants", "composition", "devkit"]
+css_styles_dir = "portal/assets"
+
+[tool.platform_ci.invariants.allowed_bc_deps]
+core = []
+audit = ["core"]
+identity = ["core", "audit"]
+authn = ["core", "audit", "identity"]
+authz = ["core", "audit", "identity"]
+tenants = ["core", "audit", "identity"]
+composition = ["core", "audit", "identity", "authn", "authz", "tenants"]
+devkit = ["core", "identity", "authn", "composition"]
 
 [tool.platform_ci.supply_chain]
-node_dirs = ["infra", "portal"]
+node_dirs = ["infra"]
 cdn_html_globs = ["portal/**/*.html"]
+git_sha_packages = ["platform-ci"]
+
+[tool.platform_ci.specops_guard]
+require_prs_on_complete = false
+
+[tool.platform_ci.aws]
+region = "us-east-1"
+stack_prefix = "IdentityServiceStack"
+ssm_prefix = "/identity-service/prod"
+function_name = "identity-service-api-img"
+ecr_repo_name = "identity-service-api"
+bucket_prefix = "identityservicestack"
+
+[tool.platform_ci.branch_protection]
+repo = "srmccray/identity-service"
+branch = "main"
+required_checks = [
+  "SpecOps Invariant & Health Check",
+  "Test & SpecOps Gate",
+  "PostgreSQL Alembic Migration Gate",
+]
 ```
 
 ---
