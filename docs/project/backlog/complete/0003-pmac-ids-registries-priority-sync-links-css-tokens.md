@@ -1,23 +1,24 @@
 ---
 id: '0003'
 title: PMaC IDs registries PRIORITY sync links CSS tokens secrets and invariants CLI
-status: Refined
-created: 2026-12-23
-target_bc: invariants
+status: Complete
+prs:
+  - "#3"
 dependencies:
-  - TASK-0001
-  - TASK-0002
+- TASK-0001
+- TASK-0002
 governing_adrs:
-  - ADR-0001
-  - ADR-0003
-  - ADR-0005
-  - ADR-0006
-  - ADR-0009
-  - ADR-0012
+- ADR-0001
+- ADR-0003
+- ADR-0005
+- ADR-0006
+- ADR-0009
+- ADR-0012
 governing_prds:
-  - PRD-0001
+- PRD-0001
 governing_stories:
-  - US-0001
+- US-0001
+target_bc: invariants
 ---
 
 # TASK-0003: PMaC IDs registries PRIORITY sync links CSS tokens secrets and invariants CLI

@@ -4,7 +4,7 @@ Strict sequential order of execution for engineering tasks.
 
 - **TASK-0001 (Complete)**: [`0001-initial-architecture-spike-and-setup`](complete/0001-initial-architecture-spike-and-setup.md)
 - **TASK-0002 (Complete)**: [`0002-file-length-limits-ddd-ast-purity-and-bc-dag-domai`](complete/0002-file-length-limits-ddd-ast-purity-and-bc-dag-domai.md)
-- **TASK-0003 (Refined)**: [`0003-pmac-ids-registries-priority-sync-links-css-tokens`](refined/0003-pmac-ids-registries-priority-sync-links-css-tokens.md)
+- **TASK-0003 (Complete)**: [`0003-pmac-ids-registries-priority-sync-links-css-tokens`](complete/0003-pmac-ids-registries-priority-sync-links-css-tokens.md)
 - **TASK-0004 (Refined)**: [`0004-github-actions-sha-container-digest-and-dockerfile`](refined/0004-github-actions-sha-container-digest-and-dockerfile.md)
 - **TASK-0005 (Refined)**: [`0005-node-exact-and-git-sha-pinning-cross-file-sha-sync`](refined/0005-node-exact-and-git-sha-pinning-cross-file-sha-sync.md)
 - **TASK-0006 (Refined)**: [`0006-release-age-cooldown-cutoff-calculator-and-read-on`](refined/0006-release-age-cooldown-cutoff-calculator-and-read-on.md)
