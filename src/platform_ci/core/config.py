@@ -196,6 +196,31 @@ class SpecopsGuardConfig:
         )
 
 
+DEFAULT_PRE_PUSH_COMMANDS: tuple[str, ...] = (
+    "uv lock --check",
+    "uv run ruff check src tests",
+    "uv run mypy src",
+    "uv run pytest",
+)
+
+
+@dataclass(frozen=True)
+class HooksConfig:
+    """Configuration for worktree-safe git hooks ([tool.platform_ci.hooks])."""
+
+    pre_push: tuple[str, ...] = DEFAULT_PRE_PUSH_COMMANDS
+
+    @classmethod
+    def from_mapping(cls, raw: Mapping[str, object]) -> HooksConfig:
+        """Build HooksConfig; blank commands are dropped, an empty list keeps the default."""
+        commands = tuple(
+            c.strip()
+            for c in _str_tuple(raw.get("pre_push"), DEFAULT_PRE_PUSH_COMMANDS)
+            if c.strip()
+        )
+        return cls(pre_push=commands or DEFAULT_PRE_PUSH_COMMANDS)
+
+
 @dataclass(frozen=True)
 class PlatformCiConfig:
     """Top-level platform-ci configuration loaded from pyproject.toml."""
@@ -205,6 +230,7 @@ class PlatformCiConfig:
     aws: AwsPreflightConfig = AwsPreflightConfig()
     branch_protection: BranchProtectionConfig = BranchProtectionConfig()
     specops_guard: SpecopsGuardConfig = SpecopsGuardConfig()
+    hooks: HooksConfig = HooksConfig()
 
     @classmethod
     def from_pyproject(cls, repo_root: Path) -> PlatformCiConfig:
@@ -225,6 +251,7 @@ class PlatformCiConfig:
         aws_raw = pci.get("aws", {})
         bp_raw = pci.get("branch_protection", {})
         sg_raw = pci.get("specops_guard", {})
+        hooks_raw = pci.get("hooks", {})
         return cls(
             invariants=(
                 InvariantsConfig.from_mapping(inv_raw)
@@ -251,4 +278,7 @@ class PlatformCiConfig:
                 if isinstance(sg_raw, Mapping)
                 else SpecopsGuardConfig()
             ),
+            hooks=HooksConfig.from_mapping(hooks_raw)
+            if isinstance(hooks_raw, Mapping)
+            else HooksConfig(),
         )

@@ -55,12 +55,12 @@ def _run_specops_guard(args: argparse.Namespace) -> int:
         if staged:
             findings.extend(
                 evaluate_active_task_gate(
-                    root, changed_files=staged, commit_messages=[msg_text]
+                    root, changed_files=staged, commit_messages=[msg_text], include_head=True
                 )
             )
         else:
             task_ids = extract_specops_tasks([msg_text])
-            active = collect_refined_task_ids(root)
+            active = collect_refined_task_ids(root, include_head=True)
             invalid = [tid for tid in task_ids if tid not in active]
             if not task_ids:
                 findings.append(

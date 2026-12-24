@@ -239,12 +239,46 @@ def extract_specops_tasks(commit_messages: Sequence[str]) -> list[str]:
     return ordered
 
 
-def collect_refined_task_ids(root: Path) -> set[str]:
-    """Collect normalized TASK-XXXX IDs with status: Refined in backlog/refined/."""
-    refined_dir = root / "docs" / "project" / "backlog" / "refined"
-    if not refined_dir.is_dir():
+_REFINED_REL = "docs/project/backlog/refined"
+
+
+def _head_refined_task_ids(root: Path) -> set[str]:
+    """TASK IDs with status: Refined in backlog/refined/ at HEAD (the commit's parent tree)."""
+    import subprocess
+
+    listing = subprocess.run(
+        ["git", "-C", str(root), "ls-tree", "--name-only", "HEAD", f"{_REFINED_REL}/"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listing.returncode != 0:
         return set()
     active: set[str] = set()
+    for rel in sorted(line.strip() for line in listing.stdout.splitlines() if line.strip().endswith(".md")):
+        shown = subprocess.run(
+            ["git", "-C", str(root), "show", f"HEAD:{rel}"], capture_output=True, text=True, check=False
+        )
+        if shown.returncode != 0:
+            continue
+        fm = parse_frontmatter(shown.stdout)
+        if str(fm.get("status", "")).strip().lower() == "refined":
+            task_id = _extract_doc_id("TASK", Path(rel), fm, _TASK_FILE_RE)
+            if task_id:
+                active.add(task_id)
+    return active
+
+
+def collect_refined_task_ids(root: Path, *, include_head: bool = False) -> set[str]:
+    """Collect normalized TASK-XXXX IDs with status: Refined in backlog/refined/.
+
+    With ``include_head``, tasks refined at ``HEAD`` also count, so the
+    integration commit that moves its own task to ``complete/`` is accepted.
+    """
+    refined_dir = root / "docs" / "project" / "backlog" / "refined"
+    active: set[str] = _head_refined_task_ids(root) if include_head else set()
+    if not refined_dir.is_dir():
+        return active
     for md in sorted(refined_dir.glob("*.md")):
         fm = parse_frontmatter(md.read_text(encoding="utf-8"))
         status = str(fm.get("status", "")).strip().lower()
@@ -260,6 +294,7 @@ def evaluate_active_task_gate(
     *,
     changed_files: Sequence[str],
     commit_messages: Sequence[str],
+    include_head: bool = False,
 ) -> list[Finding]:
     """Enforce SpecOps-Task trailer pointing to an active Refined task for non-docs changes."""
     non_docs = [
@@ -282,7 +317,7 @@ def evaluate_active_task_gate(
             )
         ]
 
-    active_refined = collect_refined_task_ids(root)
+    active_refined = collect_refined_task_ids(root, include_head=include_head)
     invalid = [task_id for task_id in task_ids if task_id not in active_refined]
     if invalid:
         return [

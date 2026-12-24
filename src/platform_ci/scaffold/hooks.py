@@ -6,7 +6,7 @@ import json
 import os
 import stat
 import subprocess
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -54,6 +54,19 @@ HOOK_TEMPLATES: Mapping[str, str] = {
         "uv run pytest\n"
     ),
 }
+
+
+def render_pre_push(commands: Sequence[str]) -> str:
+    """Render the pre-push hook running each command in order (fail-fast)."""
+    return "#!/usr/bin/env sh\nset -eu\n" + "".join(f"{c}\n" for c in commands)
+
+
+def render_hook_templates(pre_push: Sequence[str] | None = None) -> dict[str, str]:
+    """Hook templates with a configurable pre-push; ``None`` keeps the default template."""
+    templates = dict(HOOK_TEMPLATES)
+    if pre_push is not None:
+        templates["pre-push"] = render_pre_push(pre_push)
+    return templates
 
 
 @dataclass(frozen=True)
@@ -109,16 +122,25 @@ def install_git_hooks(
     repo_dir: Path,
     *,
     check_only: bool = False,
+    pre_push: Sequence[str] | None = None,
 ) -> HooksReport:
-    """Install or verify pre-commit, commit-msg, and pre-push hooks in repo_dir."""
+    """Install or verify pre-commit, commit-msg, and pre-push hooks in repo_dir.
+
+    ``pre_push`` defaults to ``[tool.platform_ci.hooks] pre_push`` in repo_dir's
+    pyproject.toml (itself defaulting to the Python toolchain commands).
+    """
+    from platform_ci.core.config import PlatformCiConfig
+
     hooks_dir = resolve_git_hooks_dir(repo_dir)
+    commands = pre_push if pre_push is not None else PlatformCiConfig.from_pyproject(repo_dir).hooks.pre_push
+    templates = render_hook_templates(commands)
     installed: list[str] = []
     drifted: list[str] = []
 
     if not check_only:
         hooks_dir.mkdir(parents=True, exist_ok=True)
 
-    for name, content in HOOK_TEMPLATES.items():
+    for name, content in templates.items():
         target = hooks_dir / name
         matches = (
             target.is_file()

@@ -36,6 +36,14 @@ Configure `platform-ci` strictly in `[dependency-groups] dev` (`ADR-0013`) and c
 |---|---|---|
 | `require_prs_on_complete` | `true` | Require `prs:` frontmatter entries on tasks in `docs/project/backlog/complete/` |
 
+### `[tool.platform_ci.hooks]` (`HooksConfig`)
+
+| Field | Default | Purpose |
+|---|---|---|
+| `pre_push` | `["uv lock --check", "uv run ruff check src tests", "uv run mypy src", "uv run pytest"]` | Commands rendered, in order, into the `pre-push` hook by `platform-ci hooks install`; `hooks install --check` reports drift when they change. Non-Python repos override it (platform-cdk: `["uv lock --check", "npm test", "uv run pytest"]`). |
+
+The `commit-msg` hook (`specops-guard --verify-commit-msg`) accepts a `SpecOps-Task` that is Refined in the working tree **or at `HEAD`**, so the `spec-ops worktree finish` integration commit, which moves its own task to `complete/`, passes. `--verify-pr` still requires the task to be Refined in the PR head.
+
 ### `[tool.platform_ci.aws]` (`AwsPreflightConfig`)
 
 | Field | Default | Purpose |
