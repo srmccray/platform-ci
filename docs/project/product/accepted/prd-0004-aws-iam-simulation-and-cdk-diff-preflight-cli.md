@@ -41,3 +41,4 @@ component: aws_preflight
 
 - [`TASK-0009`: CDK diff replacement detector and lazy-boto3 resource-scoped IAM simulator](../../backlog/complete/0009-cdk-diff-replacement-detector-and-lazy-boto3-resou.md)
 - [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/complete/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
+- [`TASK-0018`: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity](../../backlog/refined/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)

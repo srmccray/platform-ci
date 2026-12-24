@@ -43,3 +43,4 @@ component: specops_guard
 - [`TASK-0007`: Bidirectional SpecOps graph verifier and active Refined SpecOps-Task gate](../../backlog/complete/0007-bidirectional-specops-graph-verifier-and-active-re.md)
 - [`TASK-0008`: Mutmut score parser gate parameterized branch protection and specops_guard CLI](../../backlog/complete/0008-mutmut-score-parser-gate-parameterized-branch-prot.md)
 - [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/complete/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
+- [`TASK-0018`: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity](../../backlog/refined/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)

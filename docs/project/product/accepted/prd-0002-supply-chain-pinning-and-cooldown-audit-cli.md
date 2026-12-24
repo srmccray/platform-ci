@@ -46,3 +46,4 @@ component: supply_chain
 - [`TASK-0005`: Node exact and Git-SHA pinning cross-file SHA sync zero-uvx zero-CDN and CLI](../../backlog/complete/0005-node-exact-and-git-sha-pinning-cross-file-sha-sync.md)
 - [`TASK-0006`: Release-age cooldown cutoff calculator and read-only dependency-audit CLI](../../backlog/complete/0006-release-age-cooldown-cutoff-calculator-and-read-on.md)
 - [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/complete/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
+- [`TASK-0018`: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity](../../backlog/refined/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)

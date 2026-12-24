@@ -45,4 +45,5 @@ component: scaffold
 - [`TASK-0014`: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks](../../backlog/complete/0014-diataxis-polyrepo-migration-guides-cli-reference-s.md)
 - [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/complete/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
 - [`TASK-0017`: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci](../../backlog/complete/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
-- [`TASK-0018`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0018-migrate-identity-service-onto-sha-pinned-platform-.md)
+- [`TASK-0018`: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity](../../backlog/refined/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)
+- [`TASK-0019`: Execute identity-service Milestone 6 cutover onto SHA-pinned platform-ci](../../backlog/refined/0019-execute-identity-service-milestone-6-cutover-onto-.md)
