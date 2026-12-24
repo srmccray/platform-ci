@@ -1,0 +1,41 @@
+name: Reusable Mutation Testing Gate
+
+on:
+  workflow_call:
+    inputs:
+      min-score:
+        description: Minimum mutation kill score percentage
+        required: false
+        type: string
+        default: "80"
+      python-version:
+        description: Python version
+        required: false
+        type: string
+        default: "3.13"
+
+permissions:
+  contents: read
+
+jobs:
+  mutation-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ inputs.python-version }}
+      - run: uv sync --locked
+      - name: Run mutmut and enforce kill threshold
+        run: |
+          uv run mutmut run
+          uv run mutmut results --all true > /tmp/mutmut-results.txt
+          uv run platform-ci mutation-gate \
+            --results-file /tmp/mutmut-results.txt \
+            --min-score "${{ inputs.min-score }}" \
+            --require-mutants

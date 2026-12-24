@@ -1,7 +1,9 @@
 ---
 id: '0012'
 title: Reusable serverless deploy mutation canary pages and dependency-audit workflows
-status: Refined
+status: Complete
+prs:
+  - "#12"
 dependencies:
 - TASK-0006
 - TASK-0009

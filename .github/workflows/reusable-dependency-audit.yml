@@ -1,0 +1,50 @@
+name: Reusable Read-Only Dependency Audit
+
+on:
+  workflow_call:
+    inputs:
+      cooldown-days:
+        description: Minimum release-age cooldown window in days (>= 7)
+        required: false
+        type: string
+        default: "7"
+      node-dirs:
+        description: Space-separated directories containing package-lock.json
+        required: false
+        type: string
+        default: infra
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      - run: uv sync --locked
+      - name: Compute release-age cooldown cutoff and refresh commands
+        run: uv run platform-ci dependency-audit --cooldown-days "${{ inputs.cooldown-days }}" --json
+      - name: Run read-only pip-audit against locked export
+        run: |
+          uv export --frozen --no-editable --no-hashes -o /tmp/audit-reqs.txt
+          uv run pip-audit -r /tmp/audit-reqs.txt --no-deps --disable-pip
+          rm -f /tmp/audit-reqs.txt
+      - name: Run read-only npm audit across Node directories
+        run: |
+          for dir in ${{ inputs.node-dirs }}; do
+            if [ -f "$dir/package-lock.json" ]; then
+              npm --prefix "$dir" audit --audit-level=high
+            fi
+          done

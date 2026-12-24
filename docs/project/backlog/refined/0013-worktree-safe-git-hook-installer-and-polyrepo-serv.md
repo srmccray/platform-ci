@@ -1,24 +1,23 @@
 ---
 id: '0013'
 title: Worktree-safe git hook installer and polyrepo service bootstrap CLI
-status: Proposed
-created: 2026-12-23
-target_bc: scaffold
+status: Refined
 dependencies:
-  - TASK-0005
-  - TASK-0008
-  - TASK-0012
+- TASK-0005
+- TASK-0008
+- TASK-0012
 governing_adrs:
-  - ADR-0005
-  - ADR-0010
-  - ADR-0011
-  - ADR-0012
-  - ADR-0014
-  - ADR-0015
+- ADR-0005
+- ADR-0010
+- ADR-0011
+- ADR-0012
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0006
+- PRD-0006
 governing_stories:
-  - US-0008
+- US-0008
+target_bc: scaffold
 ---
 
 # TASK-0013: Worktree-safe git hook installer and polyrepo service bootstrap CLI

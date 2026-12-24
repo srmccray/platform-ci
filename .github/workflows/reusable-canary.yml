@@ -1,0 +1,54 @@
+name: Reusable Synthetic Canary Smoke Check
+
+on:
+  workflow_call:
+    inputs:
+      base-url:
+        description: Target production service URL
+        required: true
+        type: string
+      enable-smoke-check:
+        description: Set to 'true' to run canary verification
+        required: false
+        type: string
+        default: "true"
+      check-db:
+        description: Require DB readiness on /healthz
+        required: false
+        type: boolean
+        default: true
+      check-oidc:
+        description: Verify JWKS and OIDC discovery endpoints
+        required: false
+        type: boolean
+        default: false
+      retries:
+        description: Number of retry attempts per endpoint
+        required: false
+        type: string
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  canary-smoke:
+    if: inputs.enable-smoke-check == 'true' && inputs.base-url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - name: Run zero-dependency canary smoke check
+        run: |
+          FLAGS=(--base-url "${{ inputs.base-url }}" --retries "${{ inputs.retries }}")
+          if [ "${{ inputs.check-db }}" = "true" ]; then FLAGS+=(--check-db); fi
+          if [ "${{ inputs.check-oidc }}" = "true" ]; then FLAGS+=(--check-oidc); fi
+          uv run platform-ci smoke-check "${FLAGS[@]}"

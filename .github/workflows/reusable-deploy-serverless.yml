@@ -1,0 +1,217 @@
+name: Reusable Serverless Deploy
+
+on:
+  workflow_call:
+    inputs:
+      stack-name:
+        description: CloudFormation/CDK stack name
+        required: true
+        type: string
+      ssm-prefix:
+        description: SSM Parameter Store prefix (without leading slash)
+        required: true
+        type: string
+      aws-region:
+        description: Target AWS region
+        required: false
+        type: string
+        default: us-east-1
+      function-name:
+        description: Lambda function name
+        required: true
+        type: string
+      ecr-repo-name:
+        description: ECR repository name
+        required: true
+        type: string
+      bucket-output-key:
+        description: CloudFormation output key for static S3 bucket
+        required: false
+        type: string
+        default: SiteBucketName
+      url-output-key:
+        description: CloudFormation output key for public service URL
+        required: false
+        type: string
+        default: ServiceUrl
+      infra-dir:
+        description: Directory containing CDK app
+        required: false
+        type: string
+        default: infra
+      static-dir:
+        description: Optional static SPA/portal directory
+        required: false
+        type: string
+        default: ""
+      static-build-cmd:
+        description: Command to build static assets inside static-dir
+        required: false
+        type: string
+        default: npm run build
+      static-exclude-args:
+        description: Extra --exclude flags passed to aws s3 sync for static assets
+        required: false
+        type: string
+        default: ""
+      run-migrations:
+        description: Whether to run Alembic migrations using SSM DATABASE_URL_UNPOOLED
+        required: false
+        type: boolean
+        default: true
+      smoke-base-url:
+        description: Optional override for post-deploy smoke base URL
+        required: false
+        type: string
+        default: ""
+      smoke-check-db:
+        description: Require DB readiness on /healthz during smoke check
+        required: false
+        type: boolean
+        default: true
+      smoke-check-oidc:
+        description: Verify JWKS and OIDC discovery endpoints during smoke check
+        required: false
+        type: boolean
+        default: false
+      handler-module:
+        description: Lambda handler module:attr path
+        required: false
+        type: string
+        default: app.main:handler
+    secrets:
+      AWS_DEPLOY_ROLE_ARN:
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: read
+
+jobs:
+  pr-aws-preflight:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      - run: uv sync --locked
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ inputs.aws-region }}
+      - name: Run CDK diff and IAM simulation preflight
+        run: |
+          npm --prefix "${{ inputs.infra-dir }}" ci --ignore-scripts
+          npx --prefix "${{ inputs.infra-dir }}" cdk diff "${{ inputs.stack-name }}" > /tmp/cdk.diff 2>&1 || true
+          uv run platform-ci aws-preflight \
+            --role-arn "${{ secrets.AWS_DEPLOY_ROLE_ARN }}" \
+            --region "${{ inputs.aws-region }}" \
+            --stack-prefix "${{ inputs.stack-name }}" \
+            --ssm-prefix "${{ inputs.ssm-prefix }}" \
+            --function-name "${{ inputs.function-name }}" \
+            --ecr-repo-name "${{ inputs.ecr-repo-name }}" \
+            --check-diff-file /tmp/cdk.diff \
+            --fail-on-replacement
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: changes
+        with:
+          filters: |
+            infra:
+              - '${{ inputs.infra-dir }}/**'
+            backend:
+              - 'src/**'
+              - 'alembic/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - 'Dockerfile'
+            static:
+              - '${{ inputs.static-dir || "static" }}/**'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+      - run: uv sync --locked
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ inputs.aws-region }}
+      - name: Deploy CDK infrastructure when changed or stack missing
+        run: |
+          STACK_EXISTS=$(aws cloudformation describe-stacks --stack-name "${{ inputs.stack-name }}" --query 'Stacks[0].StackStatus' --output text 2>/dev/null || echo "MISSING")
+          if [ "${{ steps.changes.outputs.infra }}" = "true" ] || [ "$STACK_EXISTS" = "MISSING" ]; then
+            npm --prefix "${{ inputs.infra-dir }}" ci --ignore-scripts
+            npx --prefix "${{ inputs.infra-dir }}" cdk deploy "${{ inputs.stack-name }}" --require-approval never
+          fi
+      - name: Run Alembic migrations via SSM
+        if: inputs.run-migrations && steps.changes.outputs.backend == 'true'
+        run: |
+          DB_URL=$(aws ssm get-parameter --name "/${{ inputs.ssm-prefix }}/DATABASE_URL_UNPOOLED" --with-decryption --query 'Parameter.Value' --output text 2>/dev/null || \
+            aws ssm get-parameter --name "/${{ inputs.ssm-prefix }}/DATABASE_URL" --with-decryption --query 'Parameter.Value' --output text)
+          DATABASE_URL="$DB_URL" uv run alembic upgrade head
+      - name: Sync static assets to S3 with two-tier caching
+        if: inputs.static-dir != ''
+        run: |
+          BUCKET=$(aws cloudformation describe-stacks --stack-name "${{ inputs.stack-name }}" --query "Stacks[0].Outputs[?OutputKey=='${{ inputs.bucket-output-key }}'].OutputValue" --output text)
+          OBJ_COUNT=$(aws s3 ls "s3://$BUCKET/" | wc -l || echo 0)
+          if [ "${{ steps.changes.outputs.static }}" = "true" ] || [ "$OBJ_COUNT" -eq 0 ]; then
+            (cd "${{ inputs.static-dir }}" && npm ci --ignore-scripts && ${{ inputs.static-build-cmd }})
+            aws s3 sync "${{ inputs.static-dir }}/dist" "s3://$BUCKET/" --delete --exclude "index.html" ${{ inputs.static-exclude-args }} --cache-control "max-age=31536000,public,immutable"
+            aws s3 cp "${{ inputs.static-dir }}/dist/index.html" "s3://$BUCKET/index.html" --cache-control "max-age=300,must-revalidate"
+          fi
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - name: Build, scan, push Lambda image, and promote live alias with rollback
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY="${ACCOUNT_ID}.dkr.ecr.${{ inputs.aws-region }}.amazonaws.com"
+          IMAGE_URI="${REGISTRY}/${{ inputs.ecr-repo-name }}:${GITHUB_SHA}"
+          aws ecr get-login-password --region "${{ inputs.aws-region }}" | docker login --username AWS --password-stdin "$REGISTRY"
+          docker build --platform linux/arm64 --provenance=false -t "$IMAGE_URI" .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56 image --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE_URI"
+          docker push "$IMAGE_URI"
+          PREVIOUS_VERSION=$(aws lambda get-alias --function-name "${{ inputs.function-name }}" --name live --query FunctionVersion --output text 2>/dev/null || echo "")
+          aws lambda update-function-code --function-name "${{ inputs.function-name }}" --image-uri "$IMAGE_URI" >/dev/null
+          aws lambda wait function-updated --function-name "${{ inputs.function-name }}"
+          NEW_VERSION=$(aws lambda publish-version --function-name "${{ inputs.function-name }}" --query Version --output text)
+          aws lambda update-alias --function-name "${{ inputs.function-name }}" --name live --function-version "$NEW_VERSION" >/dev/null || \
+            aws lambda create-alias --function-name "${{ inputs.function-name }}" --name live --function-version "$NEW_VERSION" >/dev/null
+          DIST_ID=$(aws cloudformation describe-stacks --stack-name "${{ inputs.stack-name }}" --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" --output text 2>/dev/null || echo "")
+          if [ -n "$DIST_ID" ] && [ "$DIST_ID" != "None" ]; then
+            aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" >/dev/null
+          fi
+          SMOKE_URL="${{ inputs.smoke-base-url }}"
+          if [ -z "$SMOKE_URL" ]; then
+            SMOKE_URL=$(aws cloudformation describe-stacks --stack-name "${{ inputs.stack-name }}" --query "Stacks[0].Outputs[?OutputKey=='${{ inputs.url-output-key }}'].OutputValue" --output text)
+          fi
+          FLAGS=(--base-url "$SMOKE_URL" --retries 5 --retry-delay 3)
+          if [ "${{ inputs.smoke-check-db }}" = "true" ]; then FLAGS+=(--check-db); fi
+          if [ "${{ inputs.smoke-check-oidc }}" = "true" ]; then FLAGS+=(--check-oidc); fi
+          if ! uv run platform-ci smoke-check "${FLAGS[@]}"; then
+            if [ -n "$PREVIOUS_VERSION" ] && [ "$PREVIOUS_VERSION" != "None" ]; then
+              aws lambda update-alias --function-name "${{ inputs.function-name }}" --name live --function-version "$PREVIOUS_VERSION" >/dev/null
+            fi
+            exit 1
+          fi

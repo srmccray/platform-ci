@@ -41,7 +41,7 @@ component: scaffold
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0013`: Worktree-safe git hook installer and polyrepo service bootstrap CLI](../../backlog/proposed/0013-worktree-safe-git-hook-installer-and-polyrepo-serv.md)
+- [`TASK-0013`: Worktree-safe git hook installer and polyrepo service bootstrap CLI](../../backlog/refined/0013-worktree-safe-git-hook-installer-and-polyrepo-serv.md)
 - [`TASK-0014`: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks](../../backlog/proposed/0014-diataxis-polyrepo-migration-guides-cli-reference-s.md)
 - [`TASK-0015`: Migrate movie-ranking-v2 onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0015-migrate-movie-ranking-v2-onto-sha-pinned-platform-.md)
 - [`TASK-0016`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0016-migrate-identity-service-onto-sha-pinned-platform-.md)
