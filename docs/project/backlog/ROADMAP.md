@@ -11,7 +11,7 @@
 ## Milestone 3 (Complete): Reusable GitHub Workflows & Composite Actions (`PRD-0005`)
 - Author `actions/setup-toolchain`, `actions/verify-lambda-container`, `actions/verify-cdk`, and `reusable-{deploy-serverless,mutation,canary,deploy-pages,dependency-audit}.yml` with 100% SHA/digest pinning.
 
-## Milestone 4 (In Progress): Service Bootstrap, Worktree Hooks & Polyrepo Migration (`PRD-0006`)
+## Milestone 4 (Complete): Service Bootstrap, Worktree Hooks & Polyrepo Migration (`PRD-0006`)
 - Ship `platform-ci bootstrap` and worktree-safe `platform-ci hooks install [--repo] [--check]` and execute staged consumer cutovers onto `srmccray/platform-ci@<40-char-sha>`:
   1. **(Complete — `srmccray/movie-ranking-v2` PRs `#162`–`#165`, `@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d`)** Migrate `movie-ranking-v2` first as the canary consumer (retaining `web/`/`infra/` checks, `SpecOps Invariant & Health Check` status-check name, and zero `--no-dev` Lambda bloat).
-  2. **(Proposed — `TASK-0018`)** Migrate `identity-service` second after `movie-ranking-v2` cutover succeeds (enabling `specops-guard`, OIDC/JWKS smoke checks, and resource-scoped S3 IAM simulation while preserving required branch-protection check names).
+  2. **(Complete — `srmccray/identity-service` PRs `#42`–`#46`, `@b2efc88ccc51e84ec4ea8f92c25a4ccdb97d3c6a`, `TASK-0018`, `TASK-0019`)** Migrate `identity-service` second after `movie-ranking-v2` cutover succeeds (enabling `specops-guard`, OIDC/JWKS smoke checks, zero-build `portal/` S3 sync, and resource-scoped IAM simulation while preserving all 3 required branch-protection check names).

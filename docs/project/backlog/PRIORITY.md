@@ -20,4 +20,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0016 (Complete)**: [`0016-harden-actions-and-reusable-workflows-for-native-a`](complete/0016-harden-actions-and-reusable-workflows-for-native-a.md)
 - **TASK-0017 (Complete)**: [`0017-execute-movie-ranking-v2-milestone-17-cutover-onto`](complete/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
 - **TASK-0018 (Complete)**: [`0018-harden-cli-hooks-and-workflows-for-uv-workspace-po`](complete/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)
-- **TASK-0019 (Refined)**: [`0019-execute-identity-service-milestone-6-cutover-onto-`](refined/0019-execute-identity-service-milestone-6-cutover-onto-.md)
+- **TASK-0019 (Complete)**: [`0019-execute-identity-service-milestone-6-cutover-onto-`](complete/0019-execute-identity-service-milestone-6-cutover-onto-.md)

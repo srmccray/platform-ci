@@ -181,9 +181,13 @@ def test_specops_guard_cli_graph_and_commit_msg(tmp_path: Path, capsys: CaptureF
     out = json.loads(capsys.readouterr().out)
     assert out["passed"] is True
 
+    fake_repo = tmp_path / "repo"
+    refined_dir = fake_repo / "docs" / "project" / "backlog" / "refined"
+    refined_dir.mkdir(parents=True)
+    (refined_dir / "0001-sample.md").write_text("---\nid: '0001'\nstatus: Refined\n---\n", encoding="utf-8")
     msg_file = tmp_path / "COMMIT_EDITMSG"
     msg_file.write_text("feat: test\n", encoding="utf-8")
-    assert main(["specops-guard", "--repo-root", str(repo_root), "--verify-commit-msg", str(msg_file)]) == 1
+    assert main(["specops-guard", "--repo-root", str(fake_repo), "--verify-commit-msg", str(msg_file)]) == 1
     capsys.readouterr()
 
     assert main(["branch-protection", "--repo-root", str(tmp_path), "--check"]) == 1

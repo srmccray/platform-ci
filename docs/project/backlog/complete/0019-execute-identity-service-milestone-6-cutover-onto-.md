@@ -1,7 +1,13 @@
 ---
 id: '0019'
 title: Execute identity-service Milestone 6 cutover onto SHA-pinned platform-ci
-status: Refined
+status: Complete
+prs:
+  - "srmccray/identity-service#42"
+  - "srmccray/identity-service#43"
+  - "srmccray/identity-service#44"
+  - "srmccray/identity-service#45"
+  - "srmccray/identity-service#46"
 created: 2026-12-23
 target_bc: scaffold
 dependencies:
