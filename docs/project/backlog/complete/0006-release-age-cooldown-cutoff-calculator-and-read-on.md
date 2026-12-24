@@ -1,23 +1,24 @@
 ---
 id: '0006'
 title: Release-age cooldown cutoff calculator and read-only dependency-audit CLI
-status: Refined
-created: 2026-12-23
-target_bc: supply_chain
+status: Complete
+prs:
+  - "#6"
 dependencies:
-  - TASK-0001
-  - TASK-0005
+- TASK-0001
+- TASK-0005
 governing_adrs:
-  - ADR-0004
-  - ADR-0006
-  - ADR-0009
-  - ADR-0010
-  - ADR-0011
-  - ADR-0014
+- ADR-0004
+- ADR-0006
+- ADR-0009
+- ADR-0010
+- ADR-0011
+- ADR-0014
 governing_prds:
-  - PRD-0002
+- PRD-0002
 governing_stories:
-  - US-0003
+- US-0003
+target_bc: supply_chain
 ---
 
 # TASK-0006: Release-age cooldown cutoff calculator and read-only dependency-audit CLI
