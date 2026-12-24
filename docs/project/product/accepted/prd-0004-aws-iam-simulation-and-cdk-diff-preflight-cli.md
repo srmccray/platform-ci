@@ -39,4 +39,4 @@ component: aws_preflight
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0009`: CDK diff replacement detector and lazy-boto3 resource-scoped IAM simulator](../../backlog/refined/0009-cdk-diff-replacement-detector-and-lazy-boto3-resou.md)
+- [`TASK-0009`: CDK diff replacement detector and lazy-boto3 resource-scoped IAM simulator](../../backlog/complete/0009-cdk-diff-replacement-detector-and-lazy-boto3-resou.md)

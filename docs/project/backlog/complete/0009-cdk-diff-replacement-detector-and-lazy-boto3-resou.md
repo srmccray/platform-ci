@@ -1,7 +1,9 @@
 ---
 id: 0009
 title: CDK diff replacement detector and lazy-boto3 resource-scoped IAM simulator
-status: Refined
+status: Complete
+prs:
+  - "#9"
 governing_adrs:
 - ADR-0003
 - ADR-0004
