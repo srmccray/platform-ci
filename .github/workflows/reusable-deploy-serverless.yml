@@ -231,13 +231,16 @@ jobs:
           DATABASE_URL="$DB_URL" uv run alembic upgrade head
       - name: Sync static assets to S3 with two-tier caching
         if: steps.check_aws.outputs.configured == 'true' && inputs.static-dir != '' && (steps.scope.outputs.run_static == 'true' || steps.stack.outputs.needs_static_bootstrap == 'true')
+        env:
+          STATIC_DIR: ${{ inputs.static-dir }}
+          STATIC_BUILD_CMD: ${{ inputs.static-build-cmd }}
         run: |
           BUCKET="${{ steps.stack.outputs.bucket }}"
-          if [ -n "${{ inputs.static-build-cmd }}" ]; then
-            (cd "${{ inputs.static-dir }}" && npm ci --ignore-scripts && ${{ inputs.static-build-cmd }})
-            SYNC_DIR="${{ inputs.static-dir }}/dist"
+          if [ -n "$STATIC_BUILD_CMD" ]; then
+            (cd "$STATIC_DIR" && npm ci --ignore-scripts && bash -c "$STATIC_BUILD_CMD")
+            SYNC_DIR="${STATIC_DIR}/dist"
           else
-            SYNC_DIR="${{ inputs.static-dir }}"
+            SYNC_DIR="${STATIC_DIR}"
           fi
           aws s3 sync "${SYNC_DIR}/" "s3://${BUCKET}/" --delete --exclude "index.html" ${{ inputs.static-exclude-args }} --cache-control "public,max-age=31536000,immutable"
           aws s3 cp "${SYNC_DIR}/index.html" "s3://${BUCKET}/index.html" --cache-control "public,max-age=300"

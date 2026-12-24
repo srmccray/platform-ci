@@ -33,10 +33,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
   deploy-pages:
     environment:
@@ -56,16 +52,23 @@ jobs:
       - run: uv sync --locked
       - name: Export OpenAPI specification when configured
         if: inputs.openapi-export-cmd != ''
-        run: ${{ inputs.openapi-export-cmd }}
+        env:
+          OPENAPI_EXPORT_CMD: ${{ inputs.openapi-export-cmd }}
+        run: bash -c "$OPENAPI_EXPORT_CMD"
       - name: Build static Diataxis HTML site
+        env:
+          DOCS_DIR: ${{ inputs.docs-dir }}
+          BASE_URL_IN: ${{ inputs.base-url }}
+          SITE_TITLE: ${{ inputs.site-title }}
+          OPENAPI_FILE: ${{ inputs.openapi-file }}
         run: |
-          BASE_URL="${{ inputs.base-url }}"
+          BASE_URL="$BASE_URL_IN"
           if [ -z "$BASE_URL" ]; then
-            BASE_URL="/${{ github.event.repository.name }}/"
+            BASE_URL="/${GITHUB_REPOSITORY#*/}/"
           fi
-          ARGS=(--docs-dir "${{ inputs.docs-dir }}" --out site --base-url "$BASE_URL" --site-title "${{ inputs.site-title }}")
-          if [ -n "${{ inputs.openapi-file }}" ]; then
-            ARGS+=(--openapi-file "${{ inputs.openapi-file }}")
+          ARGS=(--docs-dir "$DOCS_DIR" --out site --base-url "$BASE_URL" --site-title "$SITE_TITLE")
+          if [ -n "$OPENAPI_FILE" ]; then
+            ARGS+=(--openapi-file "$OPENAPI_FILE")
           fi
           uv run platform-ci build-docs "${ARGS[@]}"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6

@@ -58,6 +58,9 @@ def then_assert_reusable_contracts(ctx: dict[str, object]) -> None:
     for name, text in texts.items():
         assert "workflow_call:" in text, f"{name} missing workflow_call trigger"
         assert "permissions:" in text, f"{name} missing explicit permissions"
+        assert "\nconcurrency:" not in text, f"{name} must not declare top-level concurrency"
+        assert "&& ${{" not in text, f"{name} must pass shell commands via env, not && ${{{{ ... }}}}"
+        assert "run: ${{" not in text, f"{name} must pass run commands via env, not inline ${{{{ ... }}}}"
         assert len(text.splitlines()) < 340, f"{name} exceeds line budget"
         lowered = text.lower()
         for forbidden in _FORBIDDEN_SERVICE_STRINGS:
