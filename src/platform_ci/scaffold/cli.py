@@ -48,6 +48,10 @@ def _run_lambda_smoke_cmd(args: argparse.Namespace) -> int:
         argv.append("--check-db")
     if args.check_oidc:
         argv.append("--check-oidc")
+    if args.default_test_env:
+        argv.append("--default-test-env")
+    for item in args.env:
+        argv.extend(["--env", item])
     if args.json:
         argv.append("--json")
     return run_lambda_smoke(argv)
@@ -121,6 +125,8 @@ def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]
     lam.add_argument("--max-zip-mb", type=float, default=DEFAULT_MAX_ZIP_MB)
     lam.add_argument("--check-db", action="store_true")
     lam.add_argument("--check-oidc", action="store_true")
+    lam.add_argument("--default-test-env", action="store_true")
+    lam.add_argument("--env", action="append", default=[])
     lam.add_argument("--json", action="store_true")
     lam.set_defaults(handler=_run_lambda_smoke_cmd)
 

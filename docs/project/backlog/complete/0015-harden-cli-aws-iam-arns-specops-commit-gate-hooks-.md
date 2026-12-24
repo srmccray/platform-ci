@@ -1,34 +1,36 @@
 ---
 id: '0015'
-title: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover
-status: Refined
-created: 2026-12-23
-target_bc: aws_preflight
+title: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync
+  for consumer cutover
+status: Complete
+prs:
+  - "#15"
 dependencies:
-  - TASK-0008
-  - TASK-0009
-  - TASK-0010
-  - TASK-0013
+- TASK-0008
+- TASK-0009
+- TASK-0010
+- TASK-0013
 governing_adrs:
-  - ADR-0003
-  - ADR-0005
-  - ADR-0011
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0003
+- ADR-0005
+- ADR-0011
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0002
-  - PRD-0003
-  - PRD-0004
-  - PRD-0006
-  - PRD-0007
+- PRD-0002
+- PRD-0003
+- PRD-0004
+- PRD-0006
+- PRD-0007
 governing_stories:
-  - US-0002
-  - US-0004
-  - US-0005
-  - US-0006
-  - US-0008
-  - US-0009
+- US-0002
+- US-0004
+- US-0005
+- US-0006
+- US-0008
+- US-0009
+target_bc: aws_preflight
 ---
 
 # TASK-0015: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover

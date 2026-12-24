@@ -135,11 +135,12 @@ def then_verify_aws_preflight(ctx: dict[str, object]) -> None:
     stub = ctx["stub"]
     assert isinstance(stub, StubIamSimulator)
     all_arns = [arn for _, _, arns in stub.calls for arn in arns]
-    assert "arn:aws:cloudformation:us-west-2:123456789012:stack/CustomStack*/*" in all_arns
-    assert "arn:aws:ssm:us-west-2:123456789012:parameter/custom/prod*" in all_arns
+    assert "arn:aws:cloudformation:us-west-2:123456789012:stack/CustomStack/example" in all_arns
+    assert "arn:aws:ssm:us-west-2:123456789012:parameter/custom/prod/DATABASE_URL" in all_arns
     assert "arn:aws:lambda:us-west-2:123456789012:function:custom-api" in all_arns
-    assert "arn:aws:ecr:us-west-2:123456789012:repository/custom-repo*" in all_arns
-    assert "arn:aws:s3:::custombucket*" in all_arns
+    assert "arn:aws:ecr:us-west-2:123456789012:repository/custom-repo" in all_arns
+    assert "arn:aws:s3:::custombucket-example" in all_arns
+    assert "arn:aws:s3:::custombucket-example/index.html" in all_arns
 
 
 def test_lazy_boto3_not_imported_on_diff_check(tmp_path: Path) -> None:
@@ -166,7 +167,11 @@ def test_denied_iam_simulation_and_report_formatting() -> None:
     assert parse_account_from_role_arn("bad-arn") == "*"
     resources = default_action_resources("bad-arn", cfg)
     assert resources["ecr:GetAuthorizationToken"] == ("*",)
-    assert resources["sts:AssumeRole"] == ("arn:aws:iam::*:role/cdk-*",)
+    assert resources["sts:AssumeRole"] == ("arn:aws:iam::*:role/cdk-hnb659fds-deploy-role-*-us-east-1",)
+    assert detect_cdk_diff_replacements(
+        "[-] AWS::Lambda::Version ApiVersion1 destroy\n"
+        "│ ├─ [-] 939189546140.dkr.ecr.us-east-1.${AWS::URLSuffix}/repo:tag\n"
+    ) == []
     assert detect_cdk_diff_replacements("[-] AWS::IAM::Role Old") == [
         Finding(check="cdk-diff-replacement", line=1, message="[-] AWS::IAM::Role Old")
     ]

@@ -30,8 +30,8 @@ REQUIRED_DEPLOY_ACTIONS: tuple[str, ...] = (
     "ecr:UploadLayerPart",
     "ecr:BatchGetImage",
     "ecr:GetDownloadUrlForLayer",
-    "ecr:DescribeRepositories",
-    "ecr:DescribeImages",
+    "ecr:GetRepositoryPolicy",
+    "ecr:SetRepositoryPolicy",
     "s3:ListBucket",
     "s3:GetObject",
     "s3:PutObject",
@@ -126,30 +126,34 @@ def default_action_resources(
     account = parse_account_from_role_arn(role_arn)
     ssm_prefix = config.ssm_prefix.lstrip("/")
     fn_arn = f"arn:aws:lambda:{config.region}:{account}:function:{config.function_name}"
-    ecr_arn = f"arn:aws:ecr:{config.region}:{account}:repository/{config.ecr_repo_name}*"
+    ecr_arn = f"arn:aws:ecr:{config.region}:{account}:repository/{config.ecr_repo_name}"
 
     mapping: dict[str, tuple[str, ...]] = {}
     for action in REQUIRED_DEPLOY_ACTIONS:
         if action == "cloudformation:DescribeStacks":
             mapping[action] = (
-                f"arn:aws:cloudformation:{config.region}:{account}:stack/{config.stack_prefix}*/*",
+                f"arn:aws:cloudformation:{config.region}:{account}:stack/{config.stack_prefix}/example",
             )
         elif action.startswith("ssm:"):
-            mapping[action] = (f"arn:aws:ssm:{config.region}:{account}:parameter/{ssm_prefix}*",)
+            mapping[action] = (
+                f"arn:aws:ssm:{config.region}:{account}:parameter/{ssm_prefix}/DATABASE_URL",
+            )
         elif action.startswith("lambda:"):
-            mapping[action] = (fn_arn, f"{fn_arn}:*")
+            mapping[action] = (fn_arn,)
         elif action == "cloudfront:CreateInvalidation":
-            mapping[action] = (f"arn:aws:cloudfront::{account}:distribution/*",)
+            mapping[action] = (f"arn:aws:cloudfront::{account}:distribution/EEXAMPLE",)
         elif action == "ecr:GetAuthorizationToken":
             mapping[action] = ("*",)
         elif action.startswith("ecr:"):
             mapping[action] = (ecr_arn,)
         elif action == "s3:ListBucket":
-            mapping[action] = (f"arn:aws:s3:::{config.bucket_prefix}*",)
+            mapping[action] = (f"arn:aws:s3:::{config.bucket_prefix}-example",)
         elif action.startswith("s3:"):
-            mapping[action] = (f"arn:aws:s3:::{config.bucket_prefix}*/*",)
+            mapping[action] = (f"arn:aws:s3:::{config.bucket_prefix}-example/index.html",)
         elif action == "sts:AssumeRole":
-            mapping[action] = (f"arn:aws:iam::{account}:role/cdk-*",)
+            mapping[action] = (
+                f"arn:aws:iam::{account}:role/cdk-hnb659fds-deploy-role-{account}-{config.region}",
+            )
     return mapping
 
 

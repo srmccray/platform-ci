@@ -272,12 +272,13 @@ def evaluate_active_task_gate(
         ]
 
     active_refined = collect_refined_task_ids(root)
-    if not any(task_id in active_refined for task_id in task_ids):
+    invalid = [task_id for task_id in task_ids if task_id not in active_refined]
+    if invalid:
         return [
             Finding(
                 check="active-task-gate",
                 message=(
-                    f"SpecOps-Task trailer(s) {task_ids} do not reference an active "
+                    f"SpecOps-Task trailer(s) {invalid} do not reference an active "
                     "Refined task in docs/project/backlog/refined/."
                 ),
             )

@@ -16,6 +16,15 @@ _BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 _ITALIC_RE = re.compile(r"\*([^*]+)\*")
 _IGNORED_PREFIXES = ("http://", "https://", "mailto:", "file://", "#")
 _SECTIONS = ("tutorials", "how-to", "reference", "explanation")
+_PROJECT_INDEX_PATHS = (
+    "project/adrs/REGISTRY.md",
+    "project/product/REGISTRY.md",
+    "project/user_stories/REGISTRY.md",
+    "project/user_stories/PERSONAS.md",
+    "project/backlog/ROADMAP.md",
+    "project/backlog/PRIORITY.md",
+    "project/SECURITY.md",
+)
 
 _CSS = (
     "body{font-family:system-ui,sans-serif;margin:0;display:flex;min-height:100vh;"
@@ -171,18 +180,33 @@ def _iter_doc_markdown_files(docs_dir: Path) -> list[Path]:
     files: list[Path] = []
     for path in sorted(docs_dir.rglob("*.md")):
         rel_parts = path.relative_to(docs_dir).parts
-        if any(part.startswith(".") or part == "project" for part in rel_parts):
+        if any(part.startswith(".") for part in rel_parts):
             continue
         files.append(path)
     return files
+
+
+def _extract_doc_title(md_path: Path, raw_text: str) -> str:
+    if fm := _FRONTMATTER_RE.match(raw_text):
+        for line in fm.group(0).splitlines():
+            if line.strip().startswith("title:"):
+                val = line.split(":", 1)[1].strip().strip("'\"")
+                if val:
+                    return val
+    for line in raw_text.splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    return md_path.stem.replace("-", " ").replace("_", " ").title()
 
 
 def _build_nav_html(docs_dir: Path, pages: list[Path], base_url: str) -> str:
     grouped: dict[str, list[tuple[str, str]]] = {"root": [], **{sec: [] for sec in _SECTIONS}}
     for md in pages:
         rel = md.relative_to(docs_dir)
+        if rel.parts[0] == "project":
+            continue
         href = f"{base_url}{rel.with_suffix('.html').as_posix()}"
-        label = rel.stem.replace("-", " ").replace("_", " ").title()
+        label = _extract_doc_title(md, md.read_text(encoding="utf-8"))
         section = rel.parts[0] if len(rel.parts) > 1 and rel.parts[0] in _SECTIONS else "root"
         grouped[section].append((label, href))
 
@@ -194,6 +218,18 @@ def _build_nav_html(docs_dir: Path, pages: list[Path], base_url: str) -> str:
             parts.append(f"<h2>{html.escape(sec.title())}</h2>")
             for label, href in grouped[sec]:
                 parts.append(f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>')
+
+    spec_links: list[tuple[str, str]] = []
+    for rel_str in _PROJECT_INDEX_PATHS:
+        candidate = docs_dir / rel_str
+        if candidate.is_file():
+            href = f"{base_url}{Path(rel_str).with_suffix('.html').as_posix()}"
+            label = _extract_doc_title(candidate, candidate.read_text(encoding="utf-8"))
+            spec_links.append((label, href))
+    if spec_links:
+        parts.append("<h2>Project Specs</h2>")
+        for label, href in spec_links:
+            parts.append(f'<a href="{html.escape(href, quote=True)}">{html.escape(label)}</a>')
     parts.append("</nav>")
     return "\n".join(parts)
 

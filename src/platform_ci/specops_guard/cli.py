@@ -46,24 +46,33 @@ def _run_specops_guard(args: argparse.Namespace) -> int:
     if args.verify_commit_msg:
         msg_path = Path(args.verify_commit_msg)
         msg_text = msg_path.read_text(encoding="utf-8") if msg_path.is_file() else ""
-        task_ids = extract_specops_tasks([msg_text])
-        active = collect_refined_task_ids(root)
-        if not task_ids:
-            findings.append(
-                Finding(
-                    check="commit-msg-gate",
-                    path=str(msg_path),
-                    message="Commit message is missing 'SpecOps-Task: TASK-XXXX' trailer.",
+        staged = _git_lines(root, ["diff", "--cached", "--name-only"])
+        if staged:
+            findings.extend(
+                evaluate_active_task_gate(
+                    root, changed_files=staged, commit_messages=[msg_text]
                 )
             )
-        elif not any(tid in active for tid in task_ids):
-            findings.append(
-                Finding(
-                    check="commit-msg-gate",
-                    path=str(msg_path),
-                    message=f"SpecOps-Task trailer(s) {task_ids} are not active Refined tasks.",
+        else:
+            task_ids = extract_specops_tasks([msg_text])
+            active = collect_refined_task_ids(root)
+            invalid = [tid for tid in task_ids if tid not in active]
+            if not task_ids:
+                findings.append(
+                    Finding(
+                        check="commit-msg-gate",
+                        path=str(msg_path),
+                        message="Commit message is missing 'SpecOps-Task: TASK-XXXX' trailer.",
+                    )
                 )
-            )
+            elif invalid:
+                findings.append(
+                    Finding(
+                        check="commit-msg-gate",
+                        path=str(msg_path),
+                        message=f"SpecOps-Task trailer(s) {invalid} are not active Refined tasks.",
+                    )
+                )
     if args.verify_pr:
         changed = _git_lines(root, ["diff", "--name-only", f"{args.base_ref}...HEAD"])
         raw_msgs = subprocess.run(

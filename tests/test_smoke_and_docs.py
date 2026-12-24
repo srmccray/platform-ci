@@ -301,7 +301,7 @@ def test_render_markdown_and_lambda_smoke_edge_cases(tmp_path: Path, capsys: Cap
         "routeKey": "GET /healthz",
         "rawPath": "/healthz",
         "rawQueryString": "check_db=true",
-        "headers": {"accept": "application/json"},
+        "headers": {"accept": "application/json", "host": "localhost"},
         "requestContext": {
             "http": {
                 "method": "GET",

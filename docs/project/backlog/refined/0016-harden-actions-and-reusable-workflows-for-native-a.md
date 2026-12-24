@@ -1,22 +1,22 @@
 ---
 id: '0016'
-title: Harden composite actions and reusable workflows for native ARM64 and movie-ranking-v2 deploy parity
-status: Proposed
-created: 2026-12-23
-target_bc: cli
+title: Harden composite actions and reusable workflows for native ARM64 and movie-ranking-v2
+  deploy parity
+status: Refined
 dependencies:
-  - TASK-0011
-  - TASK-0012
-  - TASK-0015
+- TASK-0011
+- TASK-0012
+- TASK-0015
 governing_adrs:
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0005
+- PRD-0005
 governing_stories:
-  - US-0007
-  - US-0009
+- US-0007
+- US-0009
+target_bc: cli
 ---
 
 # TASK-0016: Harden composite actions and reusable workflows for native ARM64 and movie-ranking-v2 deploy parity

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -29,7 +30,7 @@ def make_http_v2_event(path: str, method: str = "GET", query: str = "") -> dict[
         "routeKey": f"{method} {path}",
         "rawPath": path,
         "rawQueryString": query,
-        "headers": {"accept": "application/json"},
+        "headers": {"accept": "application/json", "host": "localhost"},
         "requestContext": {
             "http": {
                 "method": method,
@@ -42,7 +43,32 @@ def make_http_v2_event(path: str, method: str = "GET", query: str = "") -> dict[
     }
 
 
-def _load_handler(handler_spec: str) -> object:
+def _load_handler(
+    handler_spec: str,
+    *,
+    env_overrides: Sequence[str] = (),
+    default_test_env: bool = False,
+) -> object:
+    if default_test_env:
+        os.environ.setdefault("APP_ENV", "test")
+        os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    for item in env_overrides:
+        if "=" in item:
+            key, val = item.split("=", 1)
+            if key.strip():
+                os.environ.setdefault(key.strip(), val)
+
+    task_root = os.environ.get("LAMBDA_TASK_ROOT", "").strip()
+    cwd = os.getcwd()
+    for candidate in (
+        task_root,
+        str(Path(task_root) / "src") if task_root else "",
+        cwd,
+        str(Path(cwd) / "src"),
+    ):
+        if candidate and candidate not in sys.path:
+            sys.path.insert(0, candidate)
+
     mod_name, _, attr = handler_spec.partition(":")
     attr_name = attr or "handler"
     mod = importlib.import_module(mod_name)
@@ -79,10 +105,16 @@ def verify_lambda_handler(
     *,
     check_db: bool = False,
     check_oidc: bool = False,
+    env_overrides: Sequence[str] = (),
+    default_test_env: bool = False,
 ) -> tuple[bool, list[str]]:
     """Invoke a Lambda handler offline for /healthz and optional OIDC endpoints."""
     try:
-        handler = _load_handler(handler_spec)
+        handler = _load_handler(
+            handler_spec,
+            env_overrides=env_overrides,
+            default_test_env=default_test_env,
+        )
     except (ImportError, AttributeError, ValueError) as exc:
         return False, [f"Failed to import handler '{handler_spec}': {exc}"]
 
@@ -109,6 +141,8 @@ def run_lambda_smoke(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--max-zip-mb", type=float, default=DEFAULT_MAX_ZIP_MB)
     parser.add_argument("--check-db", action="store_true")
     parser.add_argument("--check-oidc", action="store_true")
+    parser.add_argument("--default-test-env", action="store_true")
+    parser.add_argument("--env", action="append", default=[])
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
@@ -123,6 +157,8 @@ def run_lambda_smoke(argv: Sequence[str] | None = None) -> int:
             args.handler_module,
             check_db=args.check_db,
             check_oidc=args.check_oidc,
+            env_overrides=args.env,
+            default_test_env=args.default_test_env,
         )
         checks.extend(h_msgs)
         passed = passed and h_ok

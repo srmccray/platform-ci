@@ -14,8 +14,24 @@ HOOK_TEMPLATES: Mapping[str, str] = {
     "pre-commit": (
         "#!/usr/bin/env sh\n"
         "set -eu\n"
+        'BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null || true)\n'
+        'case "$BRANCH" in\n'
+        "    main|master|chore/*|sync/*)\n"
+        "        ;;\n"
+        "    *)\n"
+        "        STAGED_BACKLOG=$(git diff --cached --name-only 2>/dev/null | grep '^docs/project/backlog/' || true)\n"
+        '        if [ -n "$STAGED_BACKLOG" ]; then\n'
+        '            echo "Invariant Violation (ADR-0005): Feature branches must not modify docs/project/backlog/." >&2\n'
+        "            exit 1\n"
+        "        fi\n"
+        "        ;;\n"
+        "esac\n"
+        "if git diff --cached --name-only 2>/dev/null | grep -q -E '^(uv\\.lock|pyproject\\.toml)$'; then\n"
+        "    uv lock --check\n"
+        "fi\n"
         "uv run platform-ci invariants --all\n"
         "uv run platform-ci supply-chain\n"
+        "uv run platform-ci specops-guard --check-graph\n"
     ),
     "commit-msg": (
         "#!/usr/bin/env sh\n"

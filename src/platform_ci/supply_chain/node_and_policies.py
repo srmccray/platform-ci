@@ -149,6 +149,29 @@ def find_git_sha_package_drift(
                     message=f"{pkg} SHA drift detected: {shas}",
                 )
             )
+        if _SHA40_RE.match(py_sha):
+            wf_re = re.compile(
+                rf"^\s*(?:-\s*)?uses:\s*['\"]?[^#\s'\"]*/{re.escape(pkg)}"
+                r"(?:/[^@#\s'\"]+)?@([0-9a-f]{40})"
+            )
+            for wf in workflow_and_action_yaml_files(repo_root):
+                rel = wf.relative_to(repo_root).as_posix()
+                for line_no, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+                    if m_wf := wf_re.match(line):
+                        wf_sha = m_wf.group(1)
+                        if wf_sha != py_sha:
+                            findings.append(
+                                Finding(
+                                    check="git-sha-sync",
+                                    severity="error",
+                                    path=rel,
+                                    line=line_no,
+                                    message=(
+                                        f"{pkg} workflow SHA '{wf_sha}' differs from "
+                                        f"pyproject.toml '{py_sha}'"
+                                    ),
+                                )
+                            )
     return findings
 
 
