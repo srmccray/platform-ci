@@ -3,6 +3,8 @@ id: '0021'
 title: Hooks compatible with spec-ops worktree finish integration commits and configurable
   pre-push
 status: Complete
+prs:
+  - "commit:02ad7a2"
 dependencies:
 - TASK-0020
 governing_adrs:
