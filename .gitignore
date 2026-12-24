@@ -1,4 +1,5 @@
 .worktrees/
+.venv
 .venv/
 dist/
 site/

@@ -1,21 +1,21 @@
 ---
 id: '0001'
 title: Initial Architecture Spike and System Foundation
-status: Refined
-created: 2026-09-29
-target_bc: core
-dependencies: []
+status: Complete
+prs:
+  - "#1"
 governing_adrs:
-  - ADR-0001
-  - ADR-0002
-  - ADR-0003
-  - ADR-0007
-  - ADR-0009
-  - ADR-0013
+- ADR-0001
+- ADR-0002
+- ADR-0003
+- ADR-0007
+- ADR-0009
+- ADR-0013
 governing_prds:
-  - PRD-0001
+- PRD-0001
 governing_stories:
-  - US-0001
+- US-0001
+target_bc: core
 ---
 
 # TASK-0001: Initial Architecture Spike and System Foundation

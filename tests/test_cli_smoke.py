@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from _pytest.capture import CaptureFixture
+from pytest import CaptureFixture
 
 from platform_ci.cli.main import main
 

@@ -40,6 +40,6 @@ component: invariants
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/refined/0001-initial-architecture-spike-and-setup.md)
+- [`TASK-0001`: Initial Architecture Spike and System Foundation](../../backlog/complete/0001-initial-architecture-spike-and-setup.md)
 - [`TASK-0002`: File length limits DDD AST purity and BC DAG domain engine](../../backlog/refined/0002-file-length-limits-ddd-ast-purity-and-bc-dag-domai.md)
 - [`TASK-0003`: PMaC IDs registries PRIORITY sync links CSS tokens secrets and invariants CLI](../../backlog/refined/0003-pmac-ids-registries-priority-sync-links-css-tokens.md)
