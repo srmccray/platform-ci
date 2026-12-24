@@ -89,9 +89,14 @@ def check_specops_graph(root: Path, *, require_prs_on_complete: bool = True) -> 
             prd_id = _extract_doc_id("PRD", md, fm, _PRD_FILE_RE)
             if prd_id:
                 prd_ids.add(prd_id)
-            target_personas = as_str_list(
-                fm.get("target_persona") or fm.get("persona") or fm.get("personas")
-            )
+            target_personas = [
+                part.strip()
+                for raw in as_str_list(
+                    fm.get("target_persona") or fm.get("persona") or fm.get("personas")
+                )
+                for part in raw.split(",")
+                if part.strip()
+            ]
             for person in target_personas:
                 if personas and person not in personas:
                     findings.append(
@@ -101,7 +106,7 @@ def check_specops_graph(root: Path, *, require_prs_on_complete: bool = True) -> 
                             message=f"{prd_id or md.name} references unregistered persona '{person}'.",
                         )
                     )
-            if "us-" not in text:
+            if not re.search(r"\bus-\d+\b", text, re.IGNORECASE):
                 findings.append(
                     Finding(
                         check="specops-graph",
@@ -109,7 +114,7 @@ def check_specops_graph(root: Path, *, require_prs_on_complete: bool = True) -> 
                         message=f"{prd_id or md.name} has no linked user story (us-).",
                     )
                 )
-            if "/backlog/" not in text:
+            if "/backlog/" not in text and not re.search(r"\bTASK-\d+\b", text, re.IGNORECASE):
                 findings.append(
                     Finding(
                         check="specops-graph",
@@ -127,15 +132,21 @@ def check_specops_graph(root: Path, *, require_prs_on_complete: bool = True) -> 
             us_id = _extract_doc_id("US", md, fm, _US_FILE_RE)
             if us_id:
                 story_ids.add(us_id)
-            person = str(fm.get("persona", "")).strip()
-            if personas and person and person not in personas:
-                findings.append(
-                    Finding(
-                        check="specops-graph",
-                        path=_rel(root, md),
-                        message=f"{us_id or md.name} references unregistered persona '{person}'.",
+            story_personas = [
+                part.strip()
+                for raw in as_str_list(fm.get("persona"))
+                for part in raw.split(",")
+                if part.strip()
+            ]
+            for person in story_personas:
+                if personas and person not in personas:
+                    findings.append(
+                        Finding(
+                            check="specops-graph",
+                            path=_rel(root, md),
+                            message=f"{us_id or md.name} references unregistered persona '{person}'.",
+                        )
                     )
-                )
             gov_prds = [
                 normalize_id("PRD", item)
                 for item in as_str_list(fm.get("governing_prd") or fm.get("governing_prds"))

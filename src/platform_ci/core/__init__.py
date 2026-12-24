@@ -7,6 +7,7 @@ from platform_ci.core.config import (
     BranchProtectionConfig,
     InvariantsConfig,
     PlatformCiConfig,
+    SpecopsGuardConfig,
     SupplyChainConfig,
 )
 from platform_ci.core.models import CheckReport, Finding
@@ -19,6 +20,7 @@ __all__ = [
     "Finding",
     "InvariantsConfig",
     "PlatformCiConfig",
+    "SpecopsGuardConfig",
     "SupplyChainConfig",
     "as_str_list",
     "normalize_id",

@@ -25,6 +25,8 @@ def _resolve_aws_config(args: argparse.Namespace) -> AwsPreflightConfig:
         function_name=args.function_name or base.function_name,
         ecr_repo_name=args.ecr_repo_name or base.ecr_repo_name,
         bucket_prefix=args.bucket_prefix or base.bucket_prefix,
+        bucket_name=args.bucket_name or base.bucket_name,
+        distribution_id=args.distribution_id or base.distribution_id,
     )
 
 
@@ -90,5 +92,7 @@ def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]
     cmd.add_argument("--function-name", default=None, help="Lambda function name override.")
     cmd.add_argument("--ecr-repo-name", default=None, help="ECR repository name override.")
     cmd.add_argument("--bucket-prefix", default=None, help="S3 bucket prefix override.")
+    cmd.add_argument("--bucket-name", default=None, help="Exact S3 bucket name override.")
+    cmd.add_argument("--distribution-id", default=None, help="CloudFront distribution ID override.")
     cmd.add_argument("--json", action="store_true", help="Emit JSON output.")
     cmd.set_defaults(handler=_run_aws_preflight)

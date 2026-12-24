@@ -45,3 +45,17 @@ ignore_missing_imports = true
 
 [tool.mutmut]
 source_paths = ["src/platform_ci"]
+only_mutate = [
+    "src/platform_ci/core/models.py",
+    "src/platform_ci/core/pmac.py",
+    "src/platform_ci/core/config.py",
+    "src/platform_ci/invariants/architecture.py",
+    "src/platform_ci/invariants/pmac_and_security.py",
+    "src/platform_ci/supply_chain/actions_and_containers.py",
+    "src/platform_ci/supply_chain/node_and_policies.py",
+    "src/platform_ci/supply_chain/cooldown_audit.py",
+    "src/platform_ci/specops_guard/graph_and_gate.py",
+    "src/platform_ci/specops_guard/mutation_gate.py",
+    "src/platform_ci/specops_guard/branch_protection.py",
+]
+disable_mutation_types = ["string.lower", "string.upper", "string.wrap"]

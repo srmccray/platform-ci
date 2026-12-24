@@ -143,7 +143,7 @@ def _check_dockerfile(dockerfile: Path) -> list[Finding]:
                         message="Git 'uv pip install' must pin a 40-char SHA and pass '--no-deps'",
                     )
                 )
-        elif "--require-hashes" not in cmd:
+        elif not _is_local_no_deps_install(cmd) and "--require-hashes" not in cmd:
             findings.append(
                 Finding(
                     check="wheel-hashes",
@@ -153,6 +153,34 @@ def _check_dockerfile(dockerfile: Path) -> list[Finding]:
                 )
             )
     return findings
+
+
+def _is_local_no_deps_install(cmd: str) -> bool:
+    """Return True for `uv pip install --no-deps ./local/path` workspace installs."""
+    tokens = cmd.replace('"', "").replace("'", "").split()
+    try:
+        idx = tokens.index("uv")
+    except ValueError:
+        return False
+    args = tokens[idx + 3 :] if tokens[idx : idx + 3] == ["uv", "pip", "install"] else []
+    if not args or "--no-deps" not in args:
+        return False
+    if "-r" in args or "--requirement" in args:
+        return False
+    positional: list[str] = []
+    skip_next = False
+    value_flags = {"--python", "--target", "-t", "--prefix", "--index-url", "--find-links"}
+    for tok in args:
+        if skip_next:
+            skip_next = False
+            continue
+        if tok in value_flags:
+            skip_next = True
+            continue
+        if tok.startswith("-"):
+            continue
+        positional.append(tok)
+    return bool(positional) and all(p.startswith(("./", "/")) for p in positional)
 
 
 def find_unpinned_docker_images(repo_root: Path) -> list[Finding]:

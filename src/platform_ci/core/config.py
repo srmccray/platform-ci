@@ -140,6 +140,8 @@ class AwsPreflightConfig:
     function_name: str = "service-api"
     ecr_repo_name: str = "service-api"
     bucket_prefix: str = "servicestack"
+    bucket_name: str = ""
+    distribution_id: str = ""
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, object]) -> AwsPreflightConfig:
@@ -152,6 +154,8 @@ class AwsPreflightConfig:
             function_name=str(raw.get("function_name", defaults.function_name)),
             ecr_repo_name=str(raw.get("ecr_repo_name", defaults.ecr_repo_name)),
             bucket_prefix=str(raw.get("bucket_prefix", defaults.bucket_prefix)),
+            bucket_name=str(raw.get("bucket_name", defaults.bucket_name)),
+            distribution_id=str(raw.get("distribution_id", defaults.distribution_id)),
         )
 
 
@@ -175,6 +179,24 @@ class BranchProtectionConfig:
 
 
 @dataclass(frozen=True)
+class SpecopsGuardConfig:
+    """Configuration for SpecOps PMaC graph verification."""
+
+    require_prs_on_complete: bool = True
+
+    @classmethod
+    def from_mapping(cls, raw: Mapping[str, object]) -> SpecopsGuardConfig:
+        """Build SpecopsGuardConfig from a [tool.platform_ci.specops_guard] table."""
+        defaults = cls()
+        raw_req = raw.get("require_prs_on_complete", defaults.require_prs_on_complete)
+        return cls(
+            require_prs_on_complete=bool(raw_req)
+            if isinstance(raw_req, bool)
+            else defaults.require_prs_on_complete,
+        )
+
+
+@dataclass(frozen=True)
 class PlatformCiConfig:
     """Top-level platform-ci configuration loaded from pyproject.toml."""
 
@@ -182,6 +204,7 @@ class PlatformCiConfig:
     supply_chain: SupplyChainConfig = SupplyChainConfig()
     aws: AwsPreflightConfig = AwsPreflightConfig()
     branch_protection: BranchProtectionConfig = BranchProtectionConfig()
+    specops_guard: SpecopsGuardConfig = SpecopsGuardConfig()
 
     @classmethod
     def from_pyproject(cls, repo_root: Path) -> PlatformCiConfig:
@@ -201,6 +224,7 @@ class PlatformCiConfig:
         sc_raw = pci.get("supply_chain", {})
         aws_raw = pci.get("aws", {})
         bp_raw = pci.get("branch_protection", {})
+        sg_raw = pci.get("specops_guard", {})
         return cls(
             invariants=(
                 InvariantsConfig.from_mapping(inv_raw)
@@ -221,5 +245,10 @@ class PlatformCiConfig:
                 BranchProtectionConfig.from_mapping(bp_raw)
                 if isinstance(bp_raw, Mapping)
                 else BranchProtectionConfig()
+            ),
+            specops_guard=(
+                SpecopsGuardConfig.from_mapping(sg_raw)
+                if isinstance(sg_raw, Mapping)
+                else SpecopsGuardConfig()
             ),
         )

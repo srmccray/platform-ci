@@ -29,6 +29,13 @@ HOOK_TEMPLATES: Mapping[str, str] = {
         "if git diff --cached --name-only 2>/dev/null | grep -q -E '^(uv\\.lock|pyproject\\.toml)$'; then\n"
         "    uv lock --check\n"
         "fi\n"
+        "STAGED_SH=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep '\\.sh$' || true)\n"
+        "for sh_file in $STAGED_SH; do\n"
+        '    if [ -f "$sh_file" ] && ! bash -n "$sh_file"; then\n'
+        '        echo "Shell Syntax Violation: $sh_file failed bash -n." >&2\n'
+        "        exit 1\n"
+        "    fi\n"
+        "done\n"
         "uv run platform-ci invariants --all\n"
         "uv run platform-ci supply-chain\n"
         "uv run platform-ci specops-guard --check-graph\n"

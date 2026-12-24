@@ -40,8 +40,13 @@ def _run_specops_guard(args: argparse.Namespace) -> int:
         not args.verify_commit_msg and not args.verify_pr
     )
     if run_graph:
+        cfg = PlatformCiConfig.from_pyproject(root)
         findings.extend(
-            check_specops_graph(root, require_prs_on_complete=not args.no_require_prs)
+            check_specops_graph(
+                root,
+                require_prs_on_complete=cfg.specops_guard.require_prs_on_complete
+                and not args.no_require_prs,
+            )
         )
     if args.verify_commit_msg:
         msg_path = Path(args.verify_commit_msg)

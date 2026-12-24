@@ -127,6 +127,8 @@ def default_action_resources(
     ssm_prefix = config.ssm_prefix.lstrip("/")
     fn_arn = f"arn:aws:lambda:{config.region}:{account}:function:{config.function_name}"
     ecr_arn = f"arn:aws:ecr:{config.region}:{account}:repository/{config.ecr_repo_name}"
+    bucket = config.bucket_name.strip() or f"{config.bucket_prefix}-example"
+    dist_id = config.distribution_id.strip() or "EEXAMPLE"
 
     mapping: dict[str, tuple[str, ...]] = {}
     for action in REQUIRED_DEPLOY_ACTIONS:
@@ -141,15 +143,15 @@ def default_action_resources(
         elif action.startswith("lambda:"):
             mapping[action] = (fn_arn,)
         elif action == "cloudfront:CreateInvalidation":
-            mapping[action] = (f"arn:aws:cloudfront::{account}:distribution/EEXAMPLE",)
+            mapping[action] = (f"arn:aws:cloudfront::{account}:distribution/{dist_id}",)
         elif action == "ecr:GetAuthorizationToken":
             mapping[action] = ("*",)
         elif action.startswith("ecr:"):
             mapping[action] = (ecr_arn,)
         elif action == "s3:ListBucket":
-            mapping[action] = (f"arn:aws:s3:::{config.bucket_prefix}-example",)
+            mapping[action] = (f"arn:aws:s3:::{bucket}",)
         elif action.startswith("s3:"):
-            mapping[action] = (f"arn:aws:s3:::{config.bucket_prefix}-example/index.html",)
+            mapping[action] = (f"arn:aws:s3:::{bucket}/index.html",)
         elif action == "sts:AssumeRole":
             mapping[action] = (
                 f"arn:aws:iam::{account}:role/cdk-hnb659fds-deploy-role-{account}-{config.region}",

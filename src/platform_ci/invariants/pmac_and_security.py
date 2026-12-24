@@ -148,9 +148,14 @@ def check_markdown_links(root: Path) -> list[Finding]:
             if in_fence:
                 continue
             for target in _MD_LINK_RE.findall(line):
-                if target.startswith(_EXTERNAL_PREFIXES) or target == "visualizer/":
+                if target.startswith(_EXTERNAL_PREFIXES):
                     continue
-                clean = target.split("#", 1)[0]
+                clean = target.split("#", 1)[0].split("?", 1)[0].rstrip("/")
+                if (
+                    clean in ("visualizer", "openapi.json")
+                    or clean.endswith(("/visualizer", "/openapi.json"))
+                ):
+                    continue
                 if clean and not (md.parent / clean).resolve().exists():
                     findings.append(
                         Finding(

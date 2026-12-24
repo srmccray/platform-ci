@@ -38,7 +38,7 @@ jobs:
         run: uv run platform-ci dependency-audit --cooldown-days "${{ inputs.cooldown-days }}" --json
       - name: Run read-only pip-audit against locked export
         run: |
-          uv export --frozen --no-editable --no-hashes -o /tmp/audit-reqs.txt
+          uv export --frozen --no-editable --no-emit-workspace --no-hashes -o /tmp/audit-reqs.txt
           uv run pip-audit -r /tmp/audit-reqs.txt --no-deps --disable-pip
           rm -f /tmp/audit-reqs.txt
       - name: Run read-only npm audit across Node directories

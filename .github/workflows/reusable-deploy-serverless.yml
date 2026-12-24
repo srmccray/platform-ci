@@ -23,9 +23,12 @@ on:
       domain-name: { required: false, type: string, default: "" }
       hosted-zone-id: { required: false, type: string, default: "" }
       acm-certificate-arn: { required: false, type: string, default: "" }
+      ses-source-email: { required: false, type: string, default: "" }
+      alert-email: { required: false, type: string, default: "" }
       smoke-base-url: { required: false, type: string, default: "" }
       smoke-check-db: { required: false, type: boolean, default: true }
       smoke-check-oidc: { required: false, type: boolean, default: false }
+      container-check-oidc: { required: false, type: boolean, default: false }
       handler-module: { required: false, type: string, default: "lambda_handler:handler" }
       smoke-env: { required: false, type: string, default: "" }
       runner: { required: false, type: string, default: "ubuntu-24.04-arm" }
@@ -86,10 +89,13 @@ jobs:
       - name: Run CDK diff and IAM simulation preflight
         if: steps.check_preflight.outputs.configured == 'true' && steps.infra_filter.outputs.infra == 'true'
         env:
+          DEDICATED_PREFLIGHT_ROLE: ${{ secrets.AWS_PREFLIGHT_ROLE_ARN }}
           DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           DOMAIN_NAME: ${{ inputs.domain-name }}
           HOSTED_ZONE_ID: ${{ inputs.hosted-zone-id }}
           ACM_CERTIFICATE_ARN: ${{ inputs.acm-certificate-arn }}
+          SES_SOURCE_EMAIL: ${{ inputs.ses-source-email }}
+          ALERT_EMAIL: ${{ inputs.alert-email }}
         run: |
           uv sync --locked
           npx --prefix "${{ inputs.infra-dir }}" cdk diff "${{ inputs.stack-name }}" --no-color > /tmp/cdk.diff 2>&1 || true
@@ -103,7 +109,14 @@ jobs:
             --check-diff-file /tmp/cdk.diff
             --fail-on-replacement
           )
-          if [ -n "$DEPLOY_ROLE_ARN" ]; then ARGS+=(--role-arn "$DEPLOY_ROLE_ARN"); fi
+          if [ -n "$DEDICATED_PREFLIGHT_ROLE" ] && [ -n "$DEPLOY_ROLE_ARN" ]; then
+            OUTPUTS=$(aws cloudformation describe-stacks --stack-name "${{ inputs.stack-name }}" --query 'Stacks[0].Outputs' --output json 2>/dev/null || echo "[]")
+            LIVE_BUCKET=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="${{ inputs.bucket-output-key }}").OutputValue // empty')
+            LIVE_DIST=$(echo "$OUTPUTS" | jq -r '.[] | select(.OutputKey=="${{ inputs.distribution-output-key }}").OutputValue // empty')
+            ARGS+=(--role-arn "$DEPLOY_ROLE_ARN")
+            if [ -n "$LIVE_BUCKET" ]; then ARGS+=(--bucket-name "$LIVE_BUCKET"); fi
+            if [ -n "$LIVE_DIST" ]; then ARGS+=(--distribution-id "$LIVE_DIST"); fi
+          fi
           uv run platform-ci aws-preflight "${ARGS[@]}"
 
   deploy:
@@ -129,6 +142,7 @@ jobs:
               - "${{ inputs.static-dir || 'static' }}/**"
             runtime:
               - 'src/**'
+              - 'packages/**'
               - 'Dockerfile'
               - '.dockerignore'
               - 'lambda_handler.py'
@@ -161,7 +175,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ inputs.aws-region }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_cdk == 'true' || inputs.static-dir != '')
+        if: steps.check_aws.outputs.configured == 'true' && (steps.scope.outputs.run_cdk == 'true' || (inputs.static-dir != '' && inputs.static-build-cmd != ''))
         with:
           node-version: "22"
       - name: Deploy CDK infrastructure
@@ -171,6 +185,8 @@ jobs:
           DOMAIN_NAME: ${{ inputs.domain-name }}
           HOSTED_ZONE_ID: ${{ inputs.hosted-zone-id }}
           ACM_CERTIFICATE_ARN: ${{ inputs.acm-certificate-arn }}
+          SES_SOURCE_EMAIL: ${{ inputs.ses-source-email }}
+          ALERT_EMAIL: ${{ inputs.alert-email }}
         run: |
           npm ci --ignore-scripts
           npx cdk deploy "${{ inputs.stack-name }}" --require-approval never
@@ -217,9 +233,14 @@ jobs:
         if: steps.check_aws.outputs.configured == 'true' && inputs.static-dir != '' && (steps.scope.outputs.run_static == 'true' || steps.stack.outputs.needs_static_bootstrap == 'true')
         run: |
           BUCKET="${{ steps.stack.outputs.bucket }}"
-          (cd "${{ inputs.static-dir }}" && npm ci --ignore-scripts && ${{ inputs.static-build-cmd }})
-          aws s3 sync "${{ inputs.static-dir }}/dist/" "s3://${BUCKET}/" --delete --exclude "index.html" ${{ inputs.static-exclude-args }} --cache-control "public,max-age=31536000,immutable"
-          aws s3 cp "${{ inputs.static-dir }}/dist/index.html" "s3://${BUCKET}/index.html" --cache-control "public,max-age=300"
+          if [ -n "${{ inputs.static-build-cmd }}" ]; then
+            (cd "${{ inputs.static-dir }}" && npm ci --ignore-scripts && ${{ inputs.static-build-cmd }})
+            SYNC_DIR="${{ inputs.static-dir }}/dist"
+          else
+            SYNC_DIR="${{ inputs.static-dir }}"
+          fi
+          aws s3 sync "${SYNC_DIR}/" "s3://${BUCKET}/" --delete --exclude "index.html" ${{ inputs.static-exclude-args }} --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp "${SYNC_DIR}/index.html" "s3://${BUCKET}/index.html" --cache-control "public,max-age=300"
       - name: Build, smoke-test, scan, push Lambda image, and promote live alias
         id: lambda_release
         if: steps.check_aws.outputs.configured == 'true' && steps.scope.outputs.run_runtime == 'true'
@@ -233,6 +254,7 @@ jobs:
           docker build --platform linux/arm64 --provenance=false -t "$IMAGE_URI" -t "${ECR_URI}:latest" .
           uv run python -c "import pathlib, platform_ci.scaffold.lambda_smoke as m; pathlib.Path('/tmp/lambda_smoke.py').write_text(pathlib.Path(m.__file__).read_text(encoding='utf-8'), encoding='utf-8')"
           SFLAGS=(--handler-module "${{ inputs.handler-module }}" --default-test-env)
+          if [ "${{ inputs.container-check-oidc }}" = "true" ]; then SFLAGS+=(--check-oidc); fi
           for kv in ${{ inputs.smoke-env }}; do SFLAGS+=(--env "$kv"); done
           docker run --rm --platform linux/arm64 --entrypoint /var/lang/bin/python3 -e PYTHONPATH=/var/task/src:/var/task -v /tmp/lambda_smoke.py:/tmp/lambda_smoke.py:ro "$IMAGE_URI" /tmp/lambda_smoke.py "${SFLAGS[@]}"
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56 image --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE_URI"
