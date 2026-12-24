@@ -1,7 +1,8 @@
 ---
 id: '0017'
 title: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci
-status: Refined
+status: Complete
+prs: ["srmccray/movie-ranking-v2#162", "srmccray/movie-ranking-v2#163", "srmccray/movie-ranking-v2#164", "srmccray/movie-ranking-v2#165"]
 dependencies:
 - TASK-0014
 - TASK-0015

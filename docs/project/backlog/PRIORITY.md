@@ -18,5 +18,5 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0014 (Complete)**: [`0014-diataxis-polyrepo-migration-guides-cli-reference-s`](complete/0014-diataxis-polyrepo-migration-guides-cli-reference-s.md)
 - **TASK-0015 (Complete)**: [`0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-`](complete/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
 - **TASK-0016 (Complete)**: [`0016-harden-actions-and-reusable-workflows-for-native-a`](complete/0016-harden-actions-and-reusable-workflows-for-native-a.md)
-- **TASK-0017 (Refined)**: [`0017-execute-movie-ranking-v2-milestone-17-cutover-onto`](refined/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
+- **TASK-0017 (Complete)**: [`0017-execute-movie-ranking-v2-milestone-17-cutover-onto`](complete/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
 - **TASK-0018 (Proposed)**: [`0018-migrate-identity-service-onto-sha-pinned-platform-`](proposed/0018-migrate-identity-service-onto-sha-pinned-platform-.md)
