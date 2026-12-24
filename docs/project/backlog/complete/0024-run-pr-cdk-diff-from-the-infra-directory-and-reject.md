@@ -1,7 +1,9 @@
 ---
 id: '0024'
 title: "Run the PR cdk diff from the infra directory and reject diffs that never ran"
-status: Refined
+status: Complete
+prs:
+  - "commit:b9b6193"
 created: 2026-12-24
 target_bc: aws_preflight
 dependencies:

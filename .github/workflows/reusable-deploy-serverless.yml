@@ -98,8 +98,17 @@ jobs:
           ALERT_EMAIL: ${{ inputs.alert-email }}
         run: |
           uv sync --locked
-          npx --prefix "${{ inputs.infra-dir }}" cdk diff "${{ inputs.stack-name }}" --no-color > /tmp/cdk.diff 2>&1 || true
+          # cdk reads cdk.json from the working directory, so diff inside infra-dir.
+          # Without --fail, cdk diff exits 0 with or without differences; non-zero means it failed.
+          set +e
+          (cd "${{ inputs.infra-dir }}" && npx cdk diff "${{ inputs.stack-name }}" --no-color) > /tmp/cdk.diff 2>&1
+          DIFF_RC=$?
+          set -e
           cat /tmp/cdk.diff
+          if [ "$DIFF_RC" -ne 0 ]; then
+            echo "::error::cdk diff failed (exit $DIFF_RC); refusing to run the replacement gate on an incomplete diff"
+            exit "$DIFF_RC"
+          fi
           ARGS=(
             --region "${{ inputs.aws-region }}"
             --stack-prefix "${{ inputs.stack-name }}"

@@ -66,6 +66,7 @@ def test_aws_preflight_bdd() -> None:
 def given_diff_and_prefixes(tmp_path: Path) -> dict[str, object]:
     bad_diff = tmp_path / "bad.diff"
     bad_diff.write_text(
+        "Stack CustomStack\n"
         "[~] AWS::Lambda::Version ApiVersion (requires replacement)\n"
         "[-] AWS::S3::Bucket LegacyBucket destroy\n"
         "[~] AWS::RDS::DBInstance Db (requires replacement)\n"
@@ -74,6 +75,7 @@ def given_diff_and_prefixes(tmp_path: Path) -> dict[str, object]:
     )
     safe_diff = tmp_path / "safe.diff"
     safe_diff.write_text(
+        "Stack CustomStack\n"
         "[+] AWS::Lambda::Version ApiVersion\n"
         "[~] AWS::Lambda::Version OldVersion (requires replacement)\n",
         encoding="utf-8",
@@ -127,7 +129,7 @@ def then_verify_aws_preflight(ctx: dict[str, object]) -> None:
     assert bad_json["passed"] is False
     findings = bad_json["diff_findings"]
     assert isinstance(findings, list) and len(findings) == 3
-    assert [f["line"] for f in findings] == [2, 3, 4]
+    assert [f["line"] for f in findings] == [3, 4, 5]
 
     sim_ok = ctx["sim_ok"]
     assert sim_ok.compliant is True  # type: ignore[attr-defined]
@@ -145,7 +147,7 @@ def then_verify_aws_preflight(ctx: dict[str, object]) -> None:
 
 def test_lazy_boto3_not_imported_on_diff_check(tmp_path: Path) -> None:
     diff_file = tmp_path / "clean.diff"
-    diff_file.write_text("[~] AWS::Lambda::Function Api\n", encoding="utf-8")
+    diff_file.write_text("Stack Api\n[~] AWS::Lambda::Function Api\n", encoding="utf-8")
     sys.modules.pop("boto3", None)
     assert main(["aws-preflight", "--check-diff-file", str(diff_file), "--fail-on-replacement"]) == 0
     assert "boto3" not in sys.modules

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from platform_ci.aws_preflight.iam_and_diff import (
     SimulationReport,
+    check_cdk_diff_present,
     detect_cdk_diff_replacements,
     simulate_deploy_role,
 )
@@ -40,7 +41,9 @@ def _run_aws_preflight(args: argparse.Namespace) -> int:
         if not diff_path.is_file():
             sys.stderr.write(f"FAIL: cdk diff file not found: {diff_path}\n")
             return 1
-        findings.extend(detect_cdk_diff_replacements(diff_path.read_text(encoding="utf-8")))
+        diff_text = diff_path.read_text(encoding="utf-8")
+        findings.extend(check_cdk_diff_present(diff_text))
+        findings.extend(detect_cdk_diff_replacements(diff_text))
 
     if args.role_arn:
         sim_report = simulate_deploy_role(args.role_arn, aws_cfg)
@@ -52,7 +55,8 @@ def _run_aws_preflight(args: argparse.Namespace) -> int:
                 )
             )
 
-    diff_failed = bool(args.fail_on_replacement and any(f.check == "cdk-diff-replacement" for f in findings))
+    gate_checks = {"cdk-diff-replacement", "cdk-diff-missing"}
+    diff_failed = bool(args.fail_on_replacement and any(f.check in gate_checks for f in findings))
     iam_failed = sim_report is not None and not sim_report.compliant
     passed = not diff_failed and not iam_failed
 
@@ -61,6 +65,7 @@ def _run_aws_preflight(args: argparse.Namespace) -> int:
         payload: dict[str, object] = {
             "passed": passed,
             "diff_findings": [f.to_dict() for f in findings if f.check == "cdk-diff-replacement"],
+            "diff_errors": [f.to_dict() for f in findings if f.check == "cdk-diff-missing"],
             "iam_simulation": sim_report.to_dict() if sim_report is not None else None,
         }
         sys.stdout.write(json.dumps(payload, indent=2) + "\n")

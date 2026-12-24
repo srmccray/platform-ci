@@ -112,6 +112,26 @@ def detect_cdk_diff_replacements(diff_text: str) -> list[Finding]:
     return findings
 
 
+def check_cdk_diff_present(diff_text: str) -> list[Finding]:
+    """Return an error unless diff_text contains a ``Stack <name>`` section.
+
+    cdk prints that header for every diffed stack, even with no differences, so a
+    file without one means cdk diff never ran (wrong working directory, missing
+    credentials, synth error) and the replacement scan would pass vacuously.
+    """
+    if any(line.startswith("Stack ") for line in diff_text.splitlines()):
+        return []
+    return [
+        Finding(
+            check="cdk-diff-missing",
+            message=(
+                "cdk diff output contains no 'Stack <name>' section; cdk diff did not run, "
+                "so replacements cannot be checked"
+            ),
+        )
+    ]
+
+
 def parse_account_from_role_arn(role_arn: str) -> str:
     """Extract the 12-digit AWS account ID from an IAM role ARN, or '*' if absent."""
     match = _ROLE_ACCOUNT_RE.match(role_arn.strip())
