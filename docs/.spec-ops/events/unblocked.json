@@ -1,6 +1,6 @@
 {
   "event": "task_unblocked",
-  "task_id": "TASK-0016",
-  "target_bc": "cli",
-  "priority_rank": 16
+  "task_id": "TASK-0017",
+  "target_bc": "scaffold",
+  "priority_rank": 17
 }

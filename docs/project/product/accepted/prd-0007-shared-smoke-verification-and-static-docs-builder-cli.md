@@ -42,5 +42,5 @@ component: scaffold
 - [`TASK-0010`: Zero-dependency HTTP smoke checker Lambda smoke harness and static docs builder](../../backlog/complete/0010-zero-dependency-http-smoke-checker-lambda-smoke-ha.md)
 - [`TASK-0014`: Diataxis polyrepo migration guides CLI reference specs and cutover runbooks](../../backlog/complete/0014-diataxis-polyrepo-migration-guides-cli-reference-s.md)
 - [`TASK-0015`: Harden CLI AWS IAM ARNs specops-guard commit gate hooks and supply-chain sync for consumer cutover](../../backlog/complete/0015-harden-cli-aws-iam-arns-specops-commit-gate-hooks-.md)
-- [`TASK-0017`: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci](../../backlog/proposed/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
+- [`TASK-0017`: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci](../../backlog/refined/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
 - [`TASK-0018`: Migrate identity-service onto SHA-pinned platform-ci workflows hooks and CLI](../../backlog/proposed/0018-migrate-identity-service-onto-sha-pinned-platform-.md)

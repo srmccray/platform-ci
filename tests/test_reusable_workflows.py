@@ -79,13 +79,17 @@ def then_assert_reusable_contracts(ctx: dict[str, object]) -> None:
     ):
         assert req_input in deploy
     assert "DATABASE_URL_UNPOOLED" in deploy and "DATABASE_URL" in deploy
-    assert "max-age=31536000,public,immutable" in deploy
-    assert "OBJ_COUNT" in deploy
-    assert "PREVIOUS_VERSION" in deploy and "update-alias" in deploy
+    assert "public,max-age=31536000,immutable" in deploy
+    assert "needs_static_bootstrap" in deploy
+    assert "prev_version" in deploy and "update-alias" in deploy
+    assert "AWS_PREFLIGHT_ROLE_ARN" in deploy
+    assert "ubuntu-24.04-arm" in deploy
     assert "aquasec/trivy:0.58.2@sha256:" in deploy
 
     assert "mutation-gate" in texts["reusable-mutation.yml"]
     assert "smoke-check" in texts["reusable-canary.yml"]
+    assert "check-db-mode:" in texts["reusable-canary.yml"]
+    assert "daily-hour" in texts["reusable-canary.yml"]
     assert "build-docs" in texts["reusable-deploy-pages.yml"]
     assert "dependency-audit" in texts["reusable-dependency-audit.yml"]
 

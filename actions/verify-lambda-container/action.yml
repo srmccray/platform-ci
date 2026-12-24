@@ -16,7 +16,24 @@ inputs:
     default: "."
   handler-module:
     description: Lambda handler module:attr path
-    required: true
+    required: false
+    default: "lambda_handler:handler"
+  use-qemu:
+    description: Set to 'true' when running on x86_64 runners instead of native ARM64
+    required: false
+    default: "false"
+  python-bin:
+    description: Python executable inside the Lambda base image
+    required: false
+    default: "/var/lang/bin/python3"
+  default-test-env:
+    description: Set APP_ENV=test and sqlite memory DATABASE_URL during smoke check
+    required: false
+    default: "true"
+  smoke-env:
+    description: Space-separated KEY=VALUE environment pairs passed to lambda_smoke.py
+    required: false
+    default: ""
   check-db:
     description: Whether to append check_db=true to /healthz
     required: false
@@ -30,10 +47,13 @@ runs:
   using: "composite"
   steps:
     - name: Set up QEMU for linux/arm64
+      if: inputs.use-qemu == 'true'
       uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
 
     - name: Build ARM64 Lambda container image
       shell: bash
+      env:
+        BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
       run: |
         docker build \
           --platform linux/arm64 \
@@ -46,14 +66,15 @@ runs:
       shell: bash
       run: |
         FLAGS=(--handler-module "${{ inputs.handler-module }}")
-        if [ "${{ inputs.check-db }}" = "true" ]; then
-          FLAGS+=(--check-db)
-        fi
-        if [ "${{ inputs.check-oidc }}" = "true" ]; then
-          FLAGS+=(--check-oidc)
-        fi
+        if [ "${{ inputs.default-test-env }}" = "true" ]; then FLAGS+=(--default-test-env); fi
+        if [ "${{ inputs.check-db }}" = "true" ]; then FLAGS+=(--check-db); fi
+        if [ "${{ inputs.check-oidc }}" = "true" ]; then FLAGS+=(--check-oidc); fi
+        for kv in ${{ inputs.smoke-env }}; do
+          FLAGS+=(--env "$kv")
+        done
         docker run --rm --platform linux/arm64 \
-          --entrypoint python \
+          --entrypoint "${{ inputs.python-bin }}" \
+          -e PYTHONPATH=/var/task/src:/var/task \
           -v "${{ github.action_path }}/lambda_smoke.py:/tmp/lambda_smoke.py:ro" \
           "${{ inputs.image-tag }}" \
           /tmp/lambda_smoke.py "${FLAGS[@]}"

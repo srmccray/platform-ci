@@ -1,5 +1,5 @@
 name: Setup Python, uv, and optional Node toolchain
-description: Install SHA-pinned uv, Python, and optional Node.js, then run uv sync.
+description: Install SHA-pinned uv, Python, and optional Node.js, then optionally run uv sync.
 
 inputs:
   python-version:
@@ -18,10 +18,18 @@ inputs:
     description: Node.js version to install when setup-node is true
     required: false
     default: "22"
+  node-cache-dependency-path:
+    description: Optional npm lockfile path(s) for actions/setup-node cache
+    required: false
+    default: ""
   working-directory:
     description: Working directory for uv sync
     required: false
     default: "."
+  sync:
+    description: Whether to execute uv sync after toolchain setup
+    required: false
+    default: "true"
   sync-args:
     description: Additional arguments passed to uv sync
     required: false
@@ -41,13 +49,22 @@ runs:
       with:
         python-version: ${{ inputs.python-version }}
 
+    - name: Set up Node.js (with npm cache)
+      if: inputs.setup-node == 'true' && inputs.node-cache-dependency-path != ''
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: "npm"
+        cache-dependency-path: ${{ inputs.node-cache-dependency-path }}
+
     - name: Set up Node.js
-      if: inputs.setup-node == 'true'
+      if: inputs.setup-node == 'true' && inputs.node-cache-dependency-path == ''
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ inputs.node-version }}
 
     - name: Sync locked Python environment
+      if: inputs.sync == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: uv sync ${{ inputs.sync-args }}

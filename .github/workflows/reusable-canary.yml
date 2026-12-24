@@ -13,7 +13,22 @@ on:
         type: string
         default: "true"
       check-db:
-        description: Require DB readiness on /healthz
+        description: Require DB readiness on /healthz (when check-db-mode is 'always')
+        required: false
+        type: boolean
+        default: true
+      check-db-mode:
+        description: "DB check schedule mode: always, never, or daily-hour"
+        required: false
+        type: string
+        default: "always"
+      check-db-hour-utc:
+        description: UTC hour (2-digit) to run ?check_db=true when check-db-mode is daily-hour
+        required: false
+        type: string
+        default: "14"
+      dispatch-check-db:
+        description: Run ?check_db=true on workflow_dispatch when check-db-mode is daily-hour
         required: false
         type: boolean
         default: true
@@ -27,6 +42,11 @@ on:
         required: false
         type: string
         default: "3"
+      timeout:
+        description: Request timeout in seconds
+        required: false
+        type: string
+        default: "20"
 
 permissions:
   contents: read
@@ -48,7 +68,18 @@ jobs:
       - run: uv sync --locked
       - name: Run zero-dependency canary smoke check
         run: |
-          FLAGS=(--base-url "${{ inputs.base-url }}" --retries "${{ inputs.retries }}")
-          if [ "${{ inputs.check-db }}" = "true" ]; then FLAGS+=(--check-db); fi
+          FLAGS=(--base-url "${{ inputs.base-url }}" --retries "${{ inputs.retries }}" --timeout "${{ inputs.timeout }}")
+          RUN_DB="false"
+          if [ "${{ inputs.check-db-mode }}" = "always" ] && [ "${{ inputs.check-db }}" = "true" ]; then
+            RUN_DB="true"
+          elif [ "${{ inputs.check-db-mode }}" = "daily-hour" ]; then
+            HOUR_UTC=$(date -u +%H)
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dispatch-check-db }}" = "true" ]; then
+              RUN_DB="true"
+            elif [ "$HOUR_UTC" = "${{ inputs.check-db-hour-utc }}" ]; then
+              RUN_DB="true"
+            fi
+          fi
+          if [ "$RUN_DB" = "true" ]; then FLAGS+=(--check-db); fi
           if [ "${{ inputs.check-oidc }}" = "true" ]; then FLAGS+=(--check-oidc); fi
           uv run platform-ci smoke-check "${FLAGS[@]}"

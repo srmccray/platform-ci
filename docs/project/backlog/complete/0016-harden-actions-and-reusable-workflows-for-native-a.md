@@ -2,7 +2,9 @@
 id: '0016'
 title: Harden composite actions and reusable workflows for native ARM64 and movie-ranking-v2
   deploy parity
-status: Refined
+status: Complete
+prs:
+  - "#16"
 dependencies:
 - TASK-0011
 - TASK-0012

@@ -62,8 +62,11 @@ def then_verify_actions_and_workflows(ctx: dict[str, object]) -> None:
     pages_yml = str(ctx["pages_yml"])
 
     assert 'using: "composite"' in setup_yml and 'default: "0.9.26"' in setup_yml
+    assert "inputs.sync == 'true'" in setup_yml
     assert "latest" not in setup_yml.lower()
     assert "--provenance=false" in lambda_yml
+    assert "use-qemu == 'true'" in lambda_yml
+    assert "--default-test-env" in lambda_yml
     assert "aquasec/trivy:0.58.2@sha256:" in lambda_yml
     assert "npm ci --ignore-scripts" in cdk_yml and "npx cdk synth --quiet" in cdk_yml
 

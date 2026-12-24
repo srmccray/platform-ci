@@ -1,28 +1,27 @@
 ---
 id: '0017'
 title: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci
-status: Proposed
-created: 2026-12-23
-target_bc: scaffold
+status: Refined
 dependencies:
-  - TASK-0014
-  - TASK-0015
-  - TASK-0016
+- TASK-0014
+- TASK-0015
+- TASK-0016
 governing_adrs:
-  - ADR-0003
-  - ADR-0005
-  - ADR-0011
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0003
+- ADR-0005
+- ADR-0011
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0005
-  - PRD-0006
-  - PRD-0007
+- PRD-0005
+- PRD-0006
+- PRD-0007
 governing_stories:
-  - US-0007
-  - US-0008
-  - US-0009
+- US-0007
+- US-0008
+- US-0009
+target_bc: scaffold
 ---
 
 # TASK-0017: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci
