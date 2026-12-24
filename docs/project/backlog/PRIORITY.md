@@ -22,3 +22,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0018 (Complete)**: [`0018-harden-cli-hooks-and-workflows-for-uv-workspace-po`](complete/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)
 - **TASK-0019 (Complete)**: [`0019-execute-identity-service-milestone-6-cutover-onto-`](complete/0019-execute-identity-service-milestone-6-cutover-onto-.md)
 - **TASK-0020 (Complete)**: [`0020-author-root-readme-agent-polyrepo-onboarding-and-syn`](complete/0020-author-root-readme-agent-polyrepo-onboarding-and-syn.md)
+- **TASK-0021 (Refined)**: [`0021-hooks-compatible-with-spec-ops-worktree-finish-int`](refined/0021-hooks-compatible-with-spec-ops-worktree-finish-int.md)
