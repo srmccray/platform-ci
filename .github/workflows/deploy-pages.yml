@@ -30,19 +30,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.9.26"
-          enable-cache: true
+      - name: Setup Python and uv toolchain
+        uses: ./actions/setup-toolchain
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-
-      - name: Install locked dependencies
-        run: uv sync --locked
+      - name: Build static Diataxis HTML site
+        run: >
+          uv run platform-ci build-docs
+          --docs-dir docs
+          --out site
+          --base-url "/${{ github.event.repository.name }}/"
+          --site-title platform-ci
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
@@ -50,7 +47,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
-          path: docs/
+          path: site/
 
       - name: Deploy to GitHub Pages
         id: deployment

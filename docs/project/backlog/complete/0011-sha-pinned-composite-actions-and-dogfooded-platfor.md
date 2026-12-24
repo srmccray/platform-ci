@@ -1,7 +1,9 @@
 ---
 id: '0011'
 title: SHA-pinned composite actions and dogfooded platform-ci workflow self-gates
-status: Refined
+status: Complete
+prs:
+  - "#11"
 dependencies:
 - TASK-0003
 - TASK-0005

@@ -1,0 +1,48 @@
+name: Verify CDK Infrastructure
+description: Install npm dependencies with --ignore-scripts, run npm audit, execute tests, and run offline cdk synth.
+
+inputs:
+  working-directory:
+    description: Directory containing CDK package.json
+    required: false
+    default: "infra"
+  node-version:
+    description: Node.js version to install
+    required: false
+    default: "22"
+  test-command:
+    description: CDK unit test command
+    required: false
+    default: "npm test"
+  synth-command:
+    description: Offline CDK synth command
+    required: false
+    default: "npx cdk synth --quiet"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install locked Node dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm ci --ignore-scripts
+
+    - name: Run npm high-severity audit
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm audit --audit-level=high
+
+    - name: Run CDK unit tests
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.test-command }}
+
+    - name: Synthesize CloudFormation templates offline
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.synth-command }}

@@ -22,19 +22,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.9.26"
-          enable-cache: true
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.13"
-
-      - name: Install locked dependencies
-        run: uv sync --locked
+      - name: Setup Python and uv toolchain
+        uses: ./actions/setup-toolchain
 
       - name: Verify dependency lockfile integrity
         run: uv lock --check
@@ -44,6 +33,19 @@ jobs:
 
       - name: Run mypy static type checks
         run: uv run mypy src
+
+      - name: Run platform-ci invariants self-gate
+        run: uv run platform-ci invariants --all
+
+      - name: Run platform-ci supply-chain self-gate
+        run: uv run platform-ci supply-chain
+
+      - name: Verify SpecOps PMaC graph integrity
+        run: uv run platform-ci specops-guard --check-graph
+
+      - name: Verify active Refined SpecOps-Task on PR
+        if: github.event_name == 'pull_request'
+        run: uv run platform-ci specops-guard --verify-pr --base-ref origin/main
 
       - name: Run pip-audit supply-chain vulnerability scan
         run: |

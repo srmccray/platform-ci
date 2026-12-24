@@ -1,23 +1,22 @@
 ---
 id: '0012'
 title: Reusable serverless deploy mutation canary pages and dependency-audit workflows
-status: Proposed
-created: 2026-12-23
-target_bc: cli
+status: Refined
 dependencies:
-  - TASK-0006
-  - TASK-0009
-  - TASK-0011
+- TASK-0006
+- TASK-0009
+- TASK-0011
 governing_adrs:
-  - ADR-0004
-  - ADR-0009
-  - ADR-0013
-  - ADR-0014
-  - ADR-0015
+- ADR-0004
+- ADR-0009
+- ADR-0013
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0005
+- PRD-0005
 governing_stories:
-  - US-0007
+- US-0007
+target_bc: cli
 ---
 
 # TASK-0012: Reusable serverless deploy mutation canary pages and dependency-audit workflows

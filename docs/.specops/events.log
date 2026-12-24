@@ -1,1 +1,2 @@
 {"event": "task_unblocked", "task_id": "TASK-0011", "target_bc": "cli", "priority_rank": 11}
+{"event": "task_unblocked", "task_id": "TASK-0012", "target_bc": "cli", "priority_rank": 12}
