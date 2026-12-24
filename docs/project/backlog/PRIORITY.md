@@ -9,7 +9,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0005 (Complete)**: [`0005-node-exact-and-git-sha-pinning-cross-file-sha-sync`](complete/0005-node-exact-and-git-sha-pinning-cross-file-sha-sync.md)
 - **TASK-0006 (Complete)**: [`0006-release-age-cooldown-cutoff-calculator-and-read-on`](complete/0006-release-age-cooldown-cutoff-calculator-and-read-on.md)
 - **TASK-0007 (Complete)**: [`0007-bidirectional-specops-graph-verifier-and-active-re`](complete/0007-bidirectional-specops-graph-verifier-and-active-re.md)
-- **TASK-0008 (Refined)**: [`0008-mutmut-score-parser-gate-parameterized-branch-prot`](refined/0008-mutmut-score-parser-gate-parameterized-branch-prot.md)
+- **TASK-0008 (Complete)**: [`0008-mutmut-score-parser-gate-parameterized-branch-prot`](complete/0008-mutmut-score-parser-gate-parameterized-branch-prot.md)
 - **TASK-0009 (Refined)**: [`0009-cdk-diff-replacement-detector-and-lazy-boto3-resou`](refined/0009-cdk-diff-replacement-detector-and-lazy-boto3-resou.md)
 - **TASK-0010 (Refined)**: [`0010-zero-dependency-http-smoke-checker-lambda-smoke-ha`](refined/0010-zero-dependency-http-smoke-checker-lambda-smoke-ha.md)
 - **TASK-0011 (Proposed)**: [`0011-sha-pinned-composite-actions-and-dogfooded-platfor`](proposed/0011-sha-pinned-composite-actions-and-dogfooded-platfor.md)

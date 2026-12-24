@@ -41,4 +41,4 @@ component: specops_guard
 ## Implementing Backlog Tasks
 
 - [`TASK-0007`: Bidirectional SpecOps graph verifier and active Refined SpecOps-Task gate](../../backlog/complete/0007-bidirectional-specops-graph-verifier-and-active-re.md)
-- [`TASK-0008`: Mutmut score parser gate parameterized branch protection and specops_guard CLI](../../backlog/refined/0008-mutmut-score-parser-gate-parameterized-branch-prot.md)
+- [`TASK-0008`: Mutmut score parser gate parameterized branch protection and specops_guard CLI](../../backlog/complete/0008-mutmut-score-parser-gate-parameterized-branch-prot.md)

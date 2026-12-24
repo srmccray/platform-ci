@@ -1,21 +1,23 @@
 ---
-id: '0008'
-title: Mutmut score parser gate parameterized branch protection and specops_guard CLI
-status: Refined
-created: 2026-12-23
-target_bc: specops_guard
+id: 0008
+title: Mutmut score parser gate parameterized branch protection and specops_guard
+  CLI
+status: Complete
+prs:
+  - "#8"
 dependencies:
-  - TASK-0001
-  - TASK-0007
+- TASK-0001
+- TASK-0007
 governing_adrs:
-  - ADR-0003
-  - ADR-0004
-  - ADR-0006
-  - ADR-0009
+- ADR-0003
+- ADR-0004
+- ADR-0006
+- ADR-0009
 governing_prds:
-  - PRD-0003
+- PRD-0003
 governing_stories:
-  - US-0004
+- US-0004
+target_bc: specops_guard
 ---
 
 # TASK-0008: Mutmut score parser gate parameterized branch protection and specops_guard CLI
