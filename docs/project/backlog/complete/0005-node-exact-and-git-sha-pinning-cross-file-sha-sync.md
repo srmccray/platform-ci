@@ -1,23 +1,24 @@
 ---
 id: '0005'
 title: Node exact and Git-SHA pinning cross-file SHA sync zero-uvx zero-CDN and CLI
-status: Refined
-created: 2026-12-23
-target_bc: supply_chain
+status: Complete
+prs:
+  - "#5"
 dependencies:
-  - TASK-0001
-  - TASK-0004
+- TASK-0001
+- TASK-0004
 governing_adrs:
-  - ADR-0003
-  - ADR-0006
-  - ADR-0009
-  - ADR-0011
-  - ADR-0014
-  - ADR-0015
+- ADR-0003
+- ADR-0006
+- ADR-0009
+- ADR-0011
+- ADR-0014
+- ADR-0015
 governing_prds:
-  - PRD-0002
+- PRD-0002
 governing_stories:
-  - US-0002
+- US-0002
+target_bc: supply_chain
 ---
 
 # TASK-0005: Node exact and Git-SHA pinning cross-file SHA sync zero-uvx zero-CDN and CLI
