@@ -1,7 +1,9 @@
 ---
 id: '0002'
 title: File length limits DDD AST purity and BC DAG domain engine
-status: Refined
+status: Complete
+prs:
+  - "#2"
 governing_adrs:
 - ADR-0002
 - ADR-0003
