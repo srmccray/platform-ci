@@ -88,5 +88,7 @@ The following scripts are intentionally **not** extracted into `platform-ci` bec
 
 - `scripts/export_openapi.py`: Imports the service's own FastAPI `composition` module to emit `openapi.json`.
 - `scripts/dev.py` & `scripts/e2e_harness.py`: Local Postgres/sandbox orchestration and Playwright test fixtures tailored to each service's schema and seeded users.
+
+> **Cutover Status**: `movie-ranking-v2` completed full migration onto `@be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d` in Milestone 17 (`PRs #162–#165`), retiring 13 duplicate guardrail/deploy/hook scripts (`scripts/ci_invariants.py`, `supply_chain_invariants.py`, `specops_guard.py`, `verify_branch_protection.py`, `lambda_smoke.py`, `simulate_deploy_iam.py`, `smoke_check.py`, `build_docs.py`, `check_mutation_score.py`, `install_hooks.sh`, and `scripts/hooks/*`) plus `.github/actions/setup-python-uv`.
 - `scripts/bootstrap_ssm.py`: Service-specific SSM Parameter Store keys and secrets layout.
 - Domain data & key scripts (`migrate_v1_to_v2.py`, `export_v1_ratings.py`, `register_oidc_client.py`, `rotate_signing_key.py`, `seed_clients.py`): Business-domain operations owned by `movie-ranking-v2` and `identity-service`.

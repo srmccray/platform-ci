@@ -67,3 +67,12 @@ Keep service-specific scripts in each consumer repo (they import service interna
 1. Land workflow/CLI changes in `platform-ci` `main` first and obtain the new 40-char commit SHA.
 2. In the consumer repo, update `[tool.uv.sources] platform-ci = { ..., rev = "<new-40-sha>" }`, run `uv lock`, and update caller `uses: srmccray/platform-ci/.github/workflows/reusable-*.yml@<new-40-sha>` (or re-run `platform-ci bootstrap --force --ci-sha <new-40-sha>`).
 3. For periodic dependency updates, run `uv run platform-ci dependency-audit --cooldown-days 7 --json` to generate `uv lock --upgrade --exclude-newer <utc_cutoff>` commands.
+
+---
+
+## Verified Cutover Reference: `movie-ranking-v2` (Milestone 17)
+
+- **Pinned Release SHA**: `be25ed6e168eb668d8fd13c7ffd61c9ea1b5992d` (PRs `#162`–`#165`).
+- **Zero-Runtime-Bloat Check (`ADR-0013`)**: `uv export --frozen --no-dev --no-editable` excludes `platform-ci`, keeping the production Lambda container free of CI dependencies.
+- **Container `ENV APP_ENV=production` Override**: `lambda_smoke.py --default-test-env` and `--env` unconditionally assign `os.environ` inside the smoke container so images baking `ENV APP_ENV=production` smoke-test cleanly against in-memory SQLite.
+- **Live Verification**: Post-merge `deploy.yml` (CDK, SSM Alembic migrations, S3 SPA sync, ARM64 Lambda push + `live` alias promotion, CloudFront invalidation) and `canary.yml` passed, and `uv run platform-ci smoke-check --base-url https://movies.stephenmccray.com --check-db` returned HTTP `200` on `/healthz?check_db=true` and `/`.
