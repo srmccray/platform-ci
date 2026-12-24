@@ -1,7 +1,9 @@
 ---
 id: '0020'
 title: Author root README, AI agent polyrepo onboarding playbook, and drift-checked technical reference docs
-status: Refined
+status: Complete
+prs:
+  - "commit:078680a"
 created: 2026-12-23
 target_bc: scaffold
 dependencies:
