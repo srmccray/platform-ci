@@ -162,7 +162,8 @@ def when_run_consumer_suite(ctx: dict[str, object], capsys: CaptureFixture[str])
     import sys
 
     sys.path.insert(0, str(tmp_path))
-    old_app_env = os.environ.pop("APP_ENV", None)
+    old_app_env = os.environ.get("APP_ENV")
+    os.environ["APP_ENV"] = "production"
     try:
         ctx["lam_rc"] = main(
             [
@@ -174,6 +175,7 @@ def when_run_consumer_suite(ctx: dict[str, object], capsys: CaptureFixture[str])
                 "CUSTOM_VAR=1",
             ]
         )
+        assert os.environ.get("APP_ENV") == "production"
     finally:
         sys.path.remove(str(tmp_path))
         os.environ.pop("CUSTOM_VAR", None)

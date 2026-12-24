@@ -50,13 +50,13 @@ def _load_handler(
     default_test_env: bool = False,
 ) -> object:
     if default_test_env:
-        os.environ.setdefault("APP_ENV", "test")
-        os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+        os.environ["APP_ENV"] = "test"
+        os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
     for item in env_overrides:
         if "=" in item:
             key, val = item.split("=", 1)
             if key.strip():
-                os.environ.setdefault(key.strip(), val)
+                os.environ[key.strip()] = val
 
     task_root = os.environ.get("LAMBDA_TASK_ROOT", "").strip()
     cwd = os.getcwd()
@@ -109,28 +109,33 @@ def verify_lambda_handler(
     default_test_env: bool = False,
 ) -> tuple[bool, list[str]]:
     """Invoke a Lambda handler offline for /healthz and optional OIDC endpoints."""
+    prev_env = dict(os.environ)
     try:
-        handler = _load_handler(
-            handler_spec,
-            env_overrides=env_overrides,
-            default_test_env=default_test_env,
-        )
-    except (ImportError, AttributeError, ValueError) as exc:
-        return False, [f"Failed to import handler '{handler_spec}': {exc}"]
+        try:
+            handler = _load_handler(
+                handler_spec,
+                env_overrides=env_overrides,
+                default_test_env=default_test_env,
+            )
+        except (ImportError, AttributeError, ValueError) as exc:
+            return False, [f"Failed to import handler '{handler_spec}': {exc}"]
 
-    messages: list[str] = []
-    ok, msg = _invoke_and_check(handler, "/healthz", query="check_db=true" if check_db else "")
-    messages.append(msg)
-    if not ok:
-        return False, messages
+        messages: list[str] = []
+        ok, msg = _invoke_and_check(handler, "/healthz", query="check_db=true" if check_db else "")
+        messages.append(msg)
+        if not ok:
+            return False, messages
 
-    if check_oidc:
-        for oidc_path in ("/.well-known/openid-configuration", "/.well-known/jwks.json"):
-            ok_oidc, msg_oidc = _invoke_and_check(handler, oidc_path)
-            messages.append(msg_oidc)
-            if not ok_oidc:
-                return False, messages
-    return True, messages
+        if check_oidc:
+            for oidc_path in ("/.well-known/openid-configuration", "/.well-known/jwks.json"):
+                ok_oidc, msg_oidc = _invoke_and_check(handler, oidc_path)
+                messages.append(msg_oidc)
+                if not ok_oidc:
+                    return False, messages
+        return True, messages
+    finally:
+        os.environ.clear()
+        os.environ.update(prev_env)
 
 
 def run_lambda_smoke(argv: Sequence[str] | None = None) -> int:
