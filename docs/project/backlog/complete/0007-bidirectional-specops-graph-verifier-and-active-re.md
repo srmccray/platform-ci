@@ -1,7 +1,9 @@
 ---
 id: '0007'
 title: Bidirectional SpecOps graph verifier and active Refined SpecOps-Task gate
-status: Refined
+status: Complete
+prs:
+  - "#7"
 governing_adrs:
 - ADR-0001
 - ADR-0003
