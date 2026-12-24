@@ -2,6 +2,8 @@
 id: '0022'
 title: Clear inherited GIT_DIR and related variables in generated git hooks
 status: Complete
+prs:
+  - "commit:9443536"
 dependencies:
 - TASK-0021
 governing_adrs:

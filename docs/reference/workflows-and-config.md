@@ -44,6 +44,8 @@ Configure `platform-ci` strictly in `[dependency-groups] dev` (`ADR-0013`) and c
 
 The `commit-msg` hook (`specops-guard --verify-commit-msg`) accepts a `SpecOps-Task` that is Refined in the working tree **or at `HEAD`**, so the `spec-ops worktree finish` integration commit, which moves its own task to `complete/`, passes. `--verify-pr` still requires the task to be Refined in the PR head.
 
+Every generated hook clears the git variables that git sets for hooks (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_PREFIX`) before it runs anything other than git, so a `pre_push` command that creates its own repositories (for example a test suite run from a `spec-ops` worktree) cannot write to the consumer's `.git/config`. `pre-commit` reads the branch and staged files first, and `commit-msg` keeps `GIT_INDEX_FILE` so `git commit -a` is judged on its own index. Hooks installed before this change report drift under `hooks install --check`; re-run `platform-ci hooks install`.
+
 ### `[tool.platform_ci.aws]` (`AwsPreflightConfig`)
 
 | Field | Default | Purpose |
