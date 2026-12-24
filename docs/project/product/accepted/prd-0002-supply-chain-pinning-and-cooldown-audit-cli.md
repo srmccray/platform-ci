@@ -42,6 +42,6 @@ component: supply_chain
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0004`: GitHub Actions SHA container digest and Dockerfile wheel-hash verifier](../../backlog/refined/0004-github-actions-sha-container-digest-and-dockerfile.md)
+- [`TASK-0004`: GitHub Actions SHA container digest and Dockerfile wheel-hash verifier](../../backlog/complete/0004-github-actions-sha-container-digest-and-dockerfile.md)
 - [`TASK-0005`: Node exact and Git-SHA pinning cross-file SHA sync zero-uvx zero-CDN and CLI](../../backlog/refined/0005-node-exact-and-git-sha-pinning-cross-file-sha-sync.md)
 - [`TASK-0006`: Release-age cooldown cutoff calculator and read-only dependency-audit CLI](../../backlog/refined/0006-release-age-cooldown-cutoff-calculator-and-read-on.md)

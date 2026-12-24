@@ -1,7 +1,9 @@
 ---
 id: '0004'
 title: GitHub Actions SHA container digest and Dockerfile wheel-hash verifier
-status: Refined
+status: Complete
+prs:
+  - "#4"
 governing_adrs:
 - ADR-0003
 - ADR-0006
