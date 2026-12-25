@@ -50,3 +50,4 @@ component: release
 - [`TASK-0029`: Bump-pins CLI and reusable-bump-pins workflow](../../backlog/complete/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)
 - [`TASK-0030`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/complete/0030-document-release-driving-commit-messages-and-automa.md)
 - [`TASK-0031`: Bootstrap emits bump-pins.yml and first_party_owners for new services](../../backlog/proposed/0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners.md)
+- [`TASK-0032`: Reusable workflow keeps auto-merge pin PRs up to date with main](../../backlog/refined/0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date.md)
