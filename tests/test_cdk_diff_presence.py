@@ -16,7 +16,7 @@ from platform_ci.cli.main import main
 
 scenarios("features/cdk_diff_presence.feature")
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path.cwd().parent if Path.cwd().name == "mutants" else Path.cwd()
 APP_REQUIRED = "--app is required either in command-line, in cdk.json or in ~/.cdk.json\n"
 
 

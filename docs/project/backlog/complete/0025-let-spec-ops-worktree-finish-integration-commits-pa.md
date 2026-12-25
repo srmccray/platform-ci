@@ -1,19 +1,19 @@
 ---
 id: '0025'
-title: "Let spec-ops worktree finish integration commits pass the pre-commit graph check"
-status: Refined
-created: 2026-12-24
+title: Let spec-ops worktree finish integration commits pass the pre-commit graph
+  check
+status: Complete
+dependencies:
+- TASK-0021
+- TASK-0022
+governing_adrs:
+- ADR-0005
+governing_prds:
+- PRD-0006
+governing_stories:
+- US-0008
 target_bc: scaffold
 allows_dependencies: true
-dependencies:
-  - TASK-0021
-  - TASK-0022
-governing_adrs:
-  - ADR-0005
-governing_prds:
-  - PRD-0006
-governing_stories:
-  - US-0008
 ---
 
 # TASK-0025: Let spec-ops worktree finish integration commits pass the pre-commit graph check

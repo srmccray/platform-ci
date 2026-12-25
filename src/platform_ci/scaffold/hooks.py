@@ -65,7 +65,7 @@ HOOK_TEMPLATES: Mapping[str, str] = {
         "done\n"
         "uv run platform-ci invariants --all\n"
         "uv run platform-ci supply-chain\n"
-        "uv run platform-ci specops-guard --check-graph\n"
+        "uv run platform-ci specops-guard --check-graph --no-require-prs\n"
     ),
     "commit-msg": (
         _SHEBANG
