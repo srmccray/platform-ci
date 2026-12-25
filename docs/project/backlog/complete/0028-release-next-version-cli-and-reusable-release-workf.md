@@ -2,6 +2,8 @@
 id: 0028
 title: Release next-version CLI and reusable-release workflow
 status: Complete
+prs:
+  - "commit:8802817"
 dependencies:
 - TASK-0027
 governing_adrs:
