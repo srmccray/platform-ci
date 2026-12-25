@@ -33,6 +33,7 @@ from platform_ci.scaffold.smoke import (
     validate_jwks,
     validate_oidc_discovery,
     validate_spa_html,
+    validate_spa_redirect,
 )
 
 __all__ = [
@@ -59,5 +60,6 @@ __all__ = [
     "validate_jwks",
     "validate_oidc_discovery",
     "validate_spa_html",
+    "validate_spa_redirect",
     "verify_lambda_handler",
 ]

@@ -19,6 +19,7 @@ def _run_smoke_check(args: argparse.Namespace) -> int:
         args.base_url,
         check_db=bool(args.check_db),
         check_spa=not args.no_spa,
+        spa_expect_redirect=args.spa_expect_redirect,
         check_oidc=bool(args.check_oidc),
         retries=args.retries,
         retry_delay=args.retry_delay,
@@ -112,6 +113,12 @@ def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]
     smoke.add_argument("--base-url", required=True, help="Target service base URL.")
     smoke.add_argument("--check-db", action="store_true", help="Require DB readiness on /healthz.")
     smoke.add_argument("--no-spa", action="store_true", help="Skip root HTML check.")
+    smoke.add_argument(
+        "--spa-expect-redirect",
+        metavar="PATH_PREFIX",
+        default="",
+        help="Gated SPA: expect / to redirect (unfollowed) to a path starting with this prefix.",
+    )
     smoke.add_argument("--check-oidc", action="store_true", help="Verify JWKS & OIDC discovery.")
     smoke.add_argument("--retries", type=int, default=3, help="Retry attempts per endpoint.")
     smoke.add_argument("--retry-delay", type=float, default=1.0, help="Delay between retries (s).")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from pytest import CaptureFixture
@@ -105,3 +106,22 @@ def test_workflow_pin_regex_rejects_mutable_tags(bad_uses: str) -> None:
     sha_re = re.compile(r"^[^@]+@[0-9a-f]{40}$")
     assert sha_re.match(bad_uses) is None
     assert sha_re.match("actions/checkout@" + "a" * 40) is not None
+
+
+@pytest.mark.parametrize("name", ["reusable-deploy-serverless.yml", "reusable-canary.yml"])
+def test_spa_expect_redirect_input_is_optional_and_passed_through_env(name: str) -> None:
+    """TASK-0033: the gated-SPA input defaults to empty and reaches the CLI only via env."""
+    repo_root = Path.cwd().parent if Path.cwd().name == "mutants" else Path.cwd()
+    text = (repo_root / ".github" / "workflows" / name).read_text(encoding="utf-8")
+    declaration = re.search(
+        r"^      smoke-spa-expect-redirect:(.*?)(?=^      \S|^\S)", text, re.MULTILINE | re.DOTALL
+    )
+    assert declaration, "input declared under workflow_call.inputs"
+    block = declaration.group(1)
+    assert re.search(r"type: string", block) and re.search(r'default: ""', block)
+    assert "SPA_EXPECT_REDIRECT: ${{ inputs.smoke-spa-expect-redirect }}" in text
+    assert text.count("inputs.smoke-spa-expect-redirect") == 1, "used only in the env mapping"
+    assert (
+        'if [ -n "$SPA_EXPECT_REDIRECT" ]; then FLAGS+=(--spa-expect-redirect "$SPA_EXPECT_REDIRECT"); fi'
+        in text
+    )
