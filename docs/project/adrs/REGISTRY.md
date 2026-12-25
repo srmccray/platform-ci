@@ -17,3 +17,4 @@
 | ADR-0014 | Immutable Supply-Chain Pinning, Cooldown, and Git-SHA Contracts | Accepted | 2026-12-21 |
 | ADR-0015 | Decentralized Per-Repo SpecOps and Upstream-First Releases | Accepted | 2026-12-21 |
 | ADR-0016 | Tagged First-Party Releases and Push-Triggered Pin Bumps | Accepted | 2026-12-24 |
+| ADR-0017 | Canonical Service Template and Narrowed Governance Bootstrap | Accepted | 2026-12-25 |
