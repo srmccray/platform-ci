@@ -2,6 +2,8 @@
 id: 0029
 title: Bump-pins CLI and reusable-bump-pins workflow
 status: Complete
+prs:
+  - "commit:a3c0b3b"
 dependencies:
 - TASK-0027
 - TASK-0028
