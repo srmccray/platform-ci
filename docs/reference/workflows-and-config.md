@@ -113,6 +113,10 @@ Reusable workflows intentionally omit top-level `concurrency:` so callers own co
   - Secrets: `client-id`, `private-key` (GitHub App with contents, pull requests and workflows write)
   - Outputs: `pr-url` (empty when no pins changed)
   - Runs `bump-pins`, `uv lock` and `npm install --package-lock-only --ignore-scripts` as needed, then `supply-chain`. Force-pushes `platform-pins/<provider-name>` (rebuilt from `base-branch` on every run) and opens or updates its PR. Needs "Allow auto-merge" enabled on the repository
+- **`reusable-update-pin-prs.yml`** (ADR-0016, TASK-0032)
+  - Optional inputs: `base-branch` (`main`), `head-prefix` (`platform-pins/`)
+  - Secrets: `client-id`, `private-key` (the same GitHub App as `reusable-bump-pins.yml`)
+  - Call on `push` to `base-branch`. Runs `update-branch` on every open, same-repository PR whose head starts with `head-prefix` and that has auto-merge enabled, so strict "up to date" protection doesn't stall auto-merge. PRs without auto-merge (major bumps) are left alone. Already-current or conflicting PRs are reported as notices and never fail the run
 - **`reusable-release.yml`** (ADR-0016)
   - Required inputs: `ref` (the green CI run's head SHA, e.g. `github.event.workflow_run.head_sha`)
   - Optional inputs: `tag-prefix` (`""`, uses config), `path` (`""`, uses config)

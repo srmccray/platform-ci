@@ -1,4 +1,4 @@
-"""Blackbox, BDD, and Hypothesis tests for bump-pins and reusable-bump-pins.yml (TASK-0029)."""
+"""Blackbox, BDD, and Hypothesis tests for bump-pins, reusable-bump-pins.yml (TASK-0029) and reusable-update-pin-prs.yml (TASK-0032)."""
 
 from __future__ import annotations
 
@@ -232,6 +232,27 @@ def test_reusable_bump_pins_workflow_contract(capsys: CaptureFixture[str]) -> No
     assert len(scripts) == 4 and any("gh pr create" in s for s in scripts)
     assert all("${{" not in script for script in scripts), "pass inputs to run: via env"
     assert any("${{" in s for s in _run_scripts("      - run: echo ${{ inputs.x }}\n"))
+    for forbidden in ("movie-ranking", "identity-service", "stephenmccray.com"):
+        assert forbidden not in text
+    assert main(["supply-chain", "--repo-root", str(_REPO_ROOT)]) == 0
+    capsys.readouterr()
+
+
+def test_reusable_update_pin_prs_workflow_contract(capsys: CaptureFixture[str]) -> None:
+    text = (_REPO_ROOT / ".github" / "workflows" / "reusable-update-pin-prs.yml").read_text(encoding="utf-8")
+    assert "workflow_call:" in text and "permissions:\n  contents: read" in text
+    assert "concurrency:" not in text
+    assert "actions/create-github-app-token@" in text and "permission-workflows: write" in text
+    assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in text
+    scripts = _run_scripts(text)
+    assert len(scripts) == 1
+    script = scripts[0]
+    assert "${{" not in script, "pass inputs to run: via env"
+    assert "startswith($ENV.PREFIX)" in script and ".autoMergeRequest != null" in script
+    assert "(.isCrossRepository | not)" in script
+    assert 'gh api -X PUT "repos/$REPO/pulls/$n/update-branch"' in script
+    assert "if out=$(gh api" in script and "::notice::" in script
+    assert "default: platform-pins/" in text and "default: main" in text
     for forbidden in ("movie-ranking", "identity-service", "stephenmccray.com"):
         assert forbidden not in text
     assert main(["supply-chain", "--repo-root", str(_REPO_ROOT)]) == 0

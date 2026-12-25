@@ -1,17 +1,16 @@
 ---
 id: '0032'
-title: "Reusable workflow keeps auto-merge pin PRs up to date with main"
-status: Refined
-created: 2026-12-24
-target_bc: release
+title: Reusable workflow keeps auto-merge pin PRs up to date with main
+status: Complete
 dependencies:
-  - TASK-0029
+- TASK-0029
 governing_adrs:
-  - ADR-0016
+- ADR-0016
 governing_prds:
-  - PRD-0008
+- PRD-0008
 governing_stories:
-  - US-0011
+- US-0011
+target_bc: release
 ---
 
 # TASK-0032: Reusable workflow keeps auto-merge pin PRs up to date with main

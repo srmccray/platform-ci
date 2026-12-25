@@ -132,7 +132,31 @@ jobs:
          private-key: ${{ secrets.PLATFORM_BOT_PRIVATE_KEY }}
    ```
 
-4. Add the consumer to the provider's `[tool.platform_ci.release] consumers`.
+4. If branch protection requires branches to be up to date, add `.github/workflows/update-pin-prs.yml`. Without it, an auto-merge pin PR stalls as soon as anything else merges into `main`:
+
+   ```yaml
+   name: Update pin PRs
+
+   on:
+     push:
+       branches: [main]
+
+   permissions:
+     contents: read
+
+   concurrency:
+     group: update-pin-prs
+     cancel-in-progress: true
+
+   jobs:
+     update:
+       uses: srmccray/platform-ci/.github/workflows/reusable-update-pin-prs.yml@<40-char-sha> # v0.2.0
+       secrets:
+         client-id: ${{ secrets.PLATFORM_BOT_CLIENT_ID }}
+         private-key: ${{ secrets.PLATFORM_BOT_PRIVATE_KEY }}
+   ```
+
+5. Add the consumer to the provider's `[tool.platform_ci.release] consumers`.
 
 Each provider gets one branch, `platform-pins/<provider-name>`, rebuilt from `main` on every release, so a newer release replaces an unmerged older one. Major releases open the PR with auto-merge off.
 
@@ -142,5 +166,6 @@ Each provider gets one branch, `platform-pins/<provider-name>`, rebuilt from `ma
 - **`<tag> already exists; a newer run released first`**: two merges finished CI out of order. The later run tagged first, and the earlier commit's changes are already in that tag.
 - **Warning that consumers were not notified**: the App secrets are missing from the provider repository.
 - **A pin PR has merge conflicts**: two providers' bumps both touched `pyproject.toml` or `uv.lock`, and one merged first. Re-run **Bump first-party pins** from the Actions tab with the same inputs. The branch is rebuilt from current `main`.
+- **An auto-merge pin PR sits at "This branch is out-of-date"**: `update-pin-prs.yml` is missing, or its run reported a conflict. Add the caller (step 4), or re-run **Bump first-party pins**.
 - **`gh pr merge --auto` fails**: "Allow auto-merge" is off for the repository. The PR is still open and can be merged by hand.
 - **A pin-only PR fails `specops-guard --verify-pr`**: `first_party_owners` is missing, or the PR changed a line that doesn't name `srmccray/<repo>`. The error message names the line.

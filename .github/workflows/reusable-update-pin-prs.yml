@@ -1,0 +1,71 @@
+name: Reusable Pin PR Updater
+
+# ADR-0016 / TASK-0032: strict branch protection stops auto-merge while a PR
+# is behind its base. Call this on push to the base branch: it merges the base
+# into every open auto-merge platform-pins/* PR. The App token is required
+# because pushes made with GITHUB_TOKEN do not re-run the PR's required checks,
+# and merging a base that changed workflows needs workflows write.
+
+on:
+  workflow_call:
+    inputs:
+      base-branch:
+        description: Branch the pin PRs target
+        required: false
+        type: string
+        default: main
+      head-prefix:
+        description: Head-branch prefix of the PRs to update
+        required: false
+        type: string
+        default: platform-pins/
+    secrets:
+      client-id:
+        description: GitHub App client id (contents, pull requests, workflows write)
+        required: true
+      private-key:
+        description: GitHub App private key
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.client-id }}
+          private-key: ${{ secrets.private-key }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
+      - name: Update auto-merge pin PRs that are behind
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ inputs.base-branch }}
+          PREFIX: ${{ inputs.head-prefix }}
+        run: |
+          set -euo pipefail
+          # Majors open without auto-merge and wait for review: leave them alone.
+          prs=$(gh pr list -R "$REPO" --base "$BASE" --state open --limit 100 \
+            --json number,headRefName,autoMergeRequest,isCrossRepository \
+            --jq '.[] | select((.headRefName | startswith($ENV.PREFIX)) and .autoMergeRequest != null and (.isCrossRepository | not)) | .number')
+          if [ -z "$prs" ]; then
+            echo "No open auto-merge PRs with head prefix $PREFIX"
+            exit 0
+          fi
+          for n in $prs; do
+            # 422 means already up to date or conflicting; never fail the run on it.
+            if out=$(gh api -X PUT "repos/$REPO/pulls/$n/update-branch" --jq .message 2>&1); then
+              echo "#$n: $out"
+            else
+              echo "::notice::#$n not updated: $out (conflicts: re-run Bump first-party pins)"
+            fi
+          done
