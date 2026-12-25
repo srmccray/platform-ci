@@ -28,6 +28,7 @@ on:
       smoke-base-url: { required: false, type: string, default: "" }
       smoke-check-db: { required: false, type: boolean, default: true }
       smoke-check-oidc: { required: false, type: boolean, default: false }
+      smoke-spa-expect-redirect: { required: false, type: string, default: "" }
       container-check-oidc: { required: false, type: boolean, default: false }
       handler-module: { required: false, type: string, default: "lambda_handler:handler" }
       smoke-env: { required: false, type: string, default: "" }
@@ -284,11 +285,14 @@ jobs:
         run: aws cloudfront create-invalidation --distribution-id "${{ steps.stack.outputs.dist }}" --paths "/*" >/dev/null
       - name: Smoke check live endpoints with automatic live alias rollback
         if: steps.check_aws.outputs.configured == 'true' && inputs.enable-smoke-check == 'true'
+        env:
+          SPA_EXPECT_REDIRECT: ${{ inputs.smoke-spa-expect-redirect }}
         run: |
           SMOKE_URL="${{ inputs.smoke-base-url || steps.stack.outputs.domain_url }}"
           FLAGS=(--base-url "$SMOKE_URL" --retries 5 --retry-delay 5 --timeout 20)
           if [ "${{ inputs.smoke-check-db }}" = "true" ]; then FLAGS+=(--check-db); fi
           if [ "${{ inputs.smoke-check-oidc }}" = "true" ]; then FLAGS+=(--check-oidc); fi
+          if [ -n "$SPA_EXPECT_REDIRECT" ]; then FLAGS+=(--spa-expect-redirect "$SPA_EXPECT_REDIRECT"); fi
           if ! uv run platform-ci smoke-check "${FLAGS[@]}"; then
             PREV="${{ steps.lambda_release.outputs.prev_version }}"
             NEW="${{ steps.lambda_release.outputs.new_version }}"

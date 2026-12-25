@@ -37,6 +37,11 @@ on:
         required: false
         type: boolean
         default: false
+      smoke-spa-expect-redirect:
+        description: "Sign-in-gated SPA: expect / to redirect to a path with this prefix (empty = expect HTML)"
+        required: false
+        type: string
+        default: ""
       retries:
         description: Number of retry attempts per endpoint
         required: false
@@ -67,6 +72,8 @@ jobs:
           python-version: "3.13"
       - run: uv sync --locked
       - name: Run zero-dependency canary smoke check
+        env:
+          SPA_EXPECT_REDIRECT: ${{ inputs.smoke-spa-expect-redirect }}
         run: |
           FLAGS=(--base-url "${{ inputs.base-url }}" --retries "${{ inputs.retries }}" --timeout "${{ inputs.timeout }}")
           RUN_DB="false"
@@ -82,4 +89,5 @@ jobs:
           fi
           if [ "$RUN_DB" = "true" ]; then FLAGS+=(--check-db); fi
           if [ "${{ inputs.check-oidc }}" = "true" ]; then FLAGS+=(--check-oidc); fi
+          if [ -n "$SPA_EXPECT_REDIRECT" ]; then FLAGS+=(--spa-expect-redirect "$SPA_EXPECT_REDIRECT"); fi
           uv run platform-ci smoke-check "${FLAGS[@]}"
