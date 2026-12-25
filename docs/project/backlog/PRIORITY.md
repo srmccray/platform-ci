@@ -32,7 +32,7 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0028 (Complete)**: [`0028-release-next-version-cli-and-reusable-release-workf`](complete/0028-release-next-version-cli-and-reusable-release-workf.md)
 - **TASK-0029 (Complete)**: [`0029-bump-pins-cli-and-reusable-bump-pins-workflow`](complete/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)
 - **TASK-0030 (Complete)**: [`0030-document-release-driving-commit-messages-and-automa`](complete/0030-document-release-driving-commit-messages-and-automa.md)
-- **TASK-0031 (Refined)**: [`0031-narrow-bootstrap-to-governance-and-onboard-project-template`](refined/0031-narrow-bootstrap-to-governance-and-onboard-project-template.md)
+- **TASK-0031 (Complete)**: [`0031-narrow-bootstrap-to-governance-and-onboard-project-template`](complete/0031-narrow-bootstrap-to-governance-and-onboard-project-template.md)
 - **TASK-0032 (Complete)**: [`0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date`](complete/0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date.md)
 - **TASK-0033 (Complete)**: [`0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas`](complete/0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas.md)
 - **TASK-0034 (Complete)**: [`0034-deploy-runs-migrations-from-a-configurable-migrations-dir`](complete/0034-deploy-runs-migrations-from-a-configurable-migrations-dir.md)
