@@ -1,7 +1,8 @@
 ---
 id: '0031'
 title: "Narrow bootstrap to governance workflows and onboard project-template"
-status: Refined
+status: Complete
+prs: ["#8"]
 created: 2026-12-24
 target_bc: scaffold
 allows_dependencies: false

@@ -49,5 +49,5 @@ component: release
 - [`TASK-0028`: Release next-version CLI and reusable-release workflow](../../backlog/complete/0028-release-next-version-cli-and-reusable-release-workf.md)
 - [`TASK-0029`: Bump-pins CLI and reusable-bump-pins workflow](../../backlog/complete/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)
 - [`TASK-0030`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/complete/0030-document-release-driving-commit-messages-and-automa.md)
-- [`TASK-0031`: Narrow bootstrap to governance workflows and onboard project-template](../../backlog/refined/0031-narrow-bootstrap-to-governance-and-onboard-project-template.md)
+- [`TASK-0031`: Narrow bootstrap to governance workflows and onboard project-template](../../backlog/complete/0031-narrow-bootstrap-to-governance-and-onboard-project-template.md)
 - [`TASK-0032`: Reusable workflow keeps auto-merge pin PRs up to date with main](../../backlog/complete/0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date.md)
