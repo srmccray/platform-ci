@@ -34,3 +34,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0030 (Complete)**: [`0030-document-release-driving-commit-messages-and-automa`](complete/0030-document-release-driving-commit-messages-and-automa.md)
 - **TASK-0031 (Proposed)**: [`0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners`](proposed/0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners.md)
 - **TASK-0032 (Complete)**: [`0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date`](complete/0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date.md)
+- **TASK-0033 (Refined)**: [`0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas`](refined/0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas.md)
