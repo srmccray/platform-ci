@@ -1,7 +1,8 @@
 ---
 id: '0034'
 title: Deploy runs migrations when a configurable migrations directory changes
-status: Refined
+status: Complete
+prs: ["#5"]
 dependencies: []
 governing_adrs:
 - ADR-0016
@@ -42,3 +43,11 @@ Scenario: A package-local migrations directory triggers migrations
 1. A workflow contract test confirms the input is declared as a string defaulting to `alembic`, the filter uses it, and `alembic.ini` stays in the filter.
 2. The workflow reference documents the input.
 3. `uv run pytest`, `uv run platform-ci invariants --all` and `uv run spec-ops health` pass.
+
+## Completion Evidence (2026-12-25)
+
+Shipped in #5 and released as **v0.4.0**.
+
+- `reusable-deploy-serverless.yml` takes a `migrations-dir` input (default `alembic`). The paths filter is `'<migrations-dir>/**'` plus `alembic.ini`.
+- Test: `test_migrations_dir_input_drives_the_alembic_filter`.
+- **Consumer proof:** local-weather bumped to v0.4.0 (local-weather #35) and passes `migrations-dir: src/observations/migrations` (local-weather #37). That deploy's "Run Alembic migrations via SSM" step ran its migration 0004 on a normal push, with no `workflow_dispatch`. Before, local-weather's F2 migrations had been skipped in prod.

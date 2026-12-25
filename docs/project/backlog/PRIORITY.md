@@ -35,4 +35,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0031 (Proposed)**: [`0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners`](proposed/0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners.md)
 - **TASK-0032 (Complete)**: [`0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date`](complete/0032-reusable-workflow-keeps-auto-merge-pin-prs-up-to-date.md)
 - **TASK-0033 (Complete)**: [`0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas`](complete/0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas.md)
-- **TASK-0034 (Refined)**: [`0034-deploy-runs-migrations-from-a-configurable-migrations-dir`](refined/0034-deploy-runs-migrations-from-a-configurable-migrations-dir.md)
+- **TASK-0034 (Complete)**: [`0034-deploy-runs-migrations-from-a-configurable-migrations-dir`](complete/0034-deploy-runs-migrations-from-a-configurable-migrations-dir.md)
