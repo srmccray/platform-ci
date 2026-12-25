@@ -125,3 +125,24 @@ def test_spa_expect_redirect_input_is_optional_and_passed_through_env(name: str)
         'if [ -n "$SPA_EXPECT_REDIRECT" ]; then FLAGS+=(--spa-expect-redirect "$SPA_EXPECT_REDIRECT"); fi'
         in text
     )
+
+
+def test_migrations_dir_input_drives_the_alembic_filter() -> None:
+    """TASK-0034: migrations outside alembic/ must still trigger the migration step."""
+    repo_root = Path.cwd().parent if Path.cwd().name == "mutants" else Path.cwd()
+    text = (repo_root / ".github" / "workflows" / "reusable-deploy-serverless.yml").read_text(
+        encoding="utf-8"
+    )
+    assert re.search(
+        r'^      migrations-dir: \{ required: false, type: string, default: "alembic" \}$',
+        text,
+        re.MULTILINE,
+    )
+    filt = re.search(r"^            alembic:\n((?:              - .*\n)+)", text, re.MULTILINE)
+    assert filt, "alembic paths filter present"
+    assert filt.group(1).splitlines() == [
+        "              - '${{ inputs.migrations-dir }}/**'",
+        "              - 'alembic.ini'",
+    ]
+    assert text.count("inputs.migrations-dir") == 1, "used only in the paths filter"
+
