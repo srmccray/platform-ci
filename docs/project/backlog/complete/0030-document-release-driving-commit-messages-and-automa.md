@@ -2,6 +2,8 @@
 id: '0030'
 title: Document release-driving commit messages and automated pin bumps for agents
 status: Complete
+prs:
+  - "commit:57c750c"
 dependencies:
 - TASK-0029
 governing_adrs:
