@@ -43,10 +43,10 @@ on:
     secrets:
       client-id:
         description: GitHub App client id (contents, pull requests, workflows write)
-        required: true
+        required: false
       private-key:
         description: GitHub App private key
-        required: true
+        required: false
     outputs:
       pr-url:
         description: URL of the opened or updated PR, empty when no pins changed
@@ -59,11 +59,17 @@ jobs:
   bump:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      HAS_APP: ${{ secrets.client-id != '' && secrets.private-key != '' }}
     outputs:
       pr-url: ${{ steps.pr.outputs.url }}
     steps:
+      - name: Explain skipped pin bump when App secrets are unset
+        if: env.HAS_APP != 'true'
+        run: echo "::warning::PLATFORM_BOT_CLIENT_ID / PLATFORM_BOT_PRIVATE_KEY secrets are not set; skipping."
       - name: Mint App token for this repository
         id: app-token
+        if: env.HAS_APP == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.client-id }}
@@ -72,29 +78,35 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.HAS_APP == 'true'
         with:
           ref: ${{ inputs.base-branch }}
           token: ${{ steps.app-token.outputs.token }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: env.HAS_APP == 'true'
         with:
           version: "0.9.26"
           enable-cache: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: env.HAS_APP == 'true'
         with:
           python-version: "3.13"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: env.HAS_APP == 'true'
         with:
           node-version: ${{ inputs.node-version }}
-      - run: uv sync --locked
+      - if: env.HAS_APP == 'true'
+        run: uv sync --locked
       - name: Rewrite first-party pins
         id: pins
+        if: env.HAS_APP == 'true'
         env:
           REPO: ${{ inputs.repo }}
           TAG: ${{ inputs.tag }}
           SHA: ${{ inputs.sha }}
         run: uv run platform-ci bump-pins --repo "$REPO" --sha "$SHA" --tag "$TAG" --github-output "$GITHUB_OUTPUT"
       - name: Relock with this repository's pinned toolchain
-        if: steps.pins.outputs.changed == 'true'
+        if: env.HAS_APP == 'true' && steps.pins.outputs.changed == 'true'
         env:
           PYTHON_CHANGED: ${{ steps.pins.outputs.python }}
           NODE_DIRS: ${{ steps.pins.outputs.node-dirs }}
@@ -106,7 +118,7 @@ jobs:
           uv run platform-ci supply-chain
       - name: Push platform-pins branch and open or update the PR
         id: pr
-        if: steps.pins.outputs.changed == 'true'
+        if: env.HAS_APP == 'true' && steps.pins.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}

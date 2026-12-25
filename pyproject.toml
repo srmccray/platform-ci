@@ -50,6 +50,7 @@ consumers = [
     "srmccray/identity-service",
     "srmccray/movie-ranking-v2",
     "srmccray/local-weather",
+    "srmccray/project-template",
 ]
 
 [tool.mutmut]

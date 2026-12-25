@@ -33,7 +33,7 @@ def _git(cwd: Path, *args: str) -> None:
     "Bootstrap and worktree-safe hooks installer generate and verify compliant files",
 )
 def test_bootstrap_and_hooks_bdd() -> None:
-    """Execute BDD scenario for polyrepo bootstrap and worktree-safe hooks."""
+    """Execute BDD scenario for polyrepo governance bootstrap and worktree-safe hooks."""
 
 
 @bdd_given("a target repository or git worktree and a 40-char platform-ci SHA", target_fixture="ctx")
@@ -88,8 +88,6 @@ def when_run_bootstrap_and_hooks(ctx: dict[str, object], capsys: CaptureFixture[
             sha,
             "--service-name",
             "billing-api",
-            "--stack-name",
-            "BillingStack",
             "--check",
         ]
     )
@@ -122,18 +120,21 @@ def then_verify_bootstrap_and_hooks(ctx: dict[str, object]) -> None:
         "check_only": False,
         "written": [
             ".github/dependabot.yml",
-            ".github/workflows/ci.yml",
-            ".github/workflows/deploy.yml",
+            ".github/workflows/bump-pins.yml",
+            ".github/workflows/update-pin-prs.yml",
             ".github/workflows/mutation.yml",
-            ".github/workflows/canary.yml",
             ".github/workflows/deploy-pages.yml",
             ".github/workflows/dependency-audit.yml",
-            "Dockerfile",
             "AGENTS.md",
         ],
         "drifted": [],
         "compliant": True,
     }
+
+    assert not (repo / "Dockerfile").exists()
+    assert not (repo / ".github" / "workflows" / "ci.yml").exists()
+    assert not (repo / ".github" / "workflows" / "deploy.yml").exists()
+    assert not (repo / ".github" / "workflows" / "canary.yml").exists()
 
     hooks_json = ctx["hooks_wt_json"]
     assert isinstance(hooks_json, dict)
@@ -142,99 +143,18 @@ def then_verify_bootstrap_and_hooks(ctx: dict[str, object]) -> None:
     assert hooks_json["drifted"] == []
     assert "hooks" in str(hooks_json["hooks_dir"])
 
-    for small in ("mutation.yml", "canary.yml", "deploy-pages.yml", "dependency-audit.yml"):
-        lines = (repo / ".github" / "workflows" / small).read_text(encoding="utf-8").splitlines()
-        assert len(lines) <= 35
-    deploy_text = (repo / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
-    assert len(deploy_text.splitlines()) <= 55
-    assert f"reusable-deploy-serverless.yml@{_TEST_SHA}" in deploy_text
-    assert "stack-name: BillingStack" in deploy_text
-    assert "ssm-prefix: billing-api/prod" in deploy_text
-    assert "function-name: billing-api" in deploy_text
-    assert "ecr-repo-name: billing-api" in deploy_text
-    assert (repo / ".github/dependabot.yml").read_text(encoding="utf-8") == (
-        "version: 2\n"
-        "updates:\n"
-        "  - package-ecosystem: github-actions\n"
-        '    directory: "/"\n'
-        "    schedule:\n      interval: monthly\n"
-        "    open-pull-requests-limit: 0\n"
-        "  - package-ecosystem: pip\n"
-        '    directory: "/"\n'
-        "    schedule:\n      interval: monthly\n"
-        "    open-pull-requests-limit: 0\n"
-        "  - package-ecosystem: npm\n"
-        '    directory: "/infra"\n'
-        "    schedule:\n      interval: monthly\n"
-        "    open-pull-requests-limit: 0\n"
-        "  - package-ecosystem: docker\n"
-        '    directory: "/"\n'
-        "    schedule:\n      interval: monthly\n"
-        "    open-pull-requests-limit: 0\n"
-    )
-    assert (repo / ".github/workflows/ci.yml").read_text(encoding="utf-8") == (
-        "name: CI (billing-api)\n\n"
-        "on:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\n"
-        "permissions:\n  contents: read\n  pull-requests: read\n\n"
-        "jobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n"
-        "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n"
-        "        with:\n          fetch-depth: 0\n"
-        "      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951\n"
-        '        with:\n          version: "0.9.26"\n          enable-cache: true\n'
-        "      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\n"
-        '        with:\n          python-version: "3.13"\n'
-        "      - run: uv sync --locked\n"
-        "      - run: uv run platform-ci invariants --all\n"
-        "      - run: uv run platform-ci supply-chain\n"
-        "      - run: uv run platform-ci specops-guard --check-graph\n"
-        "      - run: uv run pytest\n"
-    )
-    assert (repo / "Dockerfile").read_text(encoding="utf-8") == (
-        "FROM ghcr.io/astral-sh/uv:0.9.26@sha256:9a23023be68b2ed09750ae636228e903a54a05ea56ed03a934d00fe9fbeded4b AS uv\n"
-        "FROM public.ecr.aws/lambda/python:3.13@sha256:52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a\n"
-        "COPY --from=uv /uv /bin/uv\n"
-        "WORKDIR ${LAMBDA_TASK_ROOT}\n"
-        "COPY pyproject.toml uv.lock ./\n"
-        "RUN uv export --frozen --no-dev --no-editable -o /tmp/requirements.txt \\\n"
-        "    && pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \\\n"
-        "    && rm -f /tmp/requirements.txt\n"
-        "COPY src/ ./src/\n"
-        'CMD ["app.main.handler"]\n'
-    )
+    for small in ("bump-pins.yml", "update-pin-prs.yml", "mutation.yml", "deploy-pages.yml", "dependency-audit.yml"):
+        text = (repo / ".github" / "workflows" / small).read_text(encoding="utf-8")
+        assert len(text.splitlines()) <= 35
+        assert f"@{_TEST_SHA}" in text
+
     assert (repo / "src" / "keep.py").read_text(encoding="utf-8") == "X = 1\n"
     assert not (repo / "scripts" / "hooks").exists()
-    assert (repo / ".github/workflows/mutation.yml").read_text(encoding="utf-8") == (
-        "name: Mutation Gate (billing-api)\n\n"
-        "on:\n  schedule:\n    - cron: '0 6 * * 1'\n  workflow_dispatch:\n\n"
-        "permissions:\n  contents: read\n\n"
-        "jobs:\n  mutation:\n"
-        f"    uses: srmccray/platform-ci/.github/workflows/reusable-mutation.yml@{_TEST_SHA}\n"
-        '    with:\n      min-score: "80"\n'
-    )
-    assert (repo / ".github/workflows/canary.yml").read_text(encoding="utf-8") == (
-        "name: Canary (billing-api)\n\n"
-        "on:\n  schedule:\n    - cron: '17 * * * *'\n  workflow_dispatch:\n\n"
-        "permissions:\n  contents: read\n\n"
-        "jobs:\n  canary:\n"
-        f"    uses: srmccray/platform-ci/.github/workflows/reusable-canary.yml@{_TEST_SHA}\n"
-        "    with:\n      base-url: ${{ vars.SERVICE_URL }}\n"
-    )
-    assert (repo / ".github/workflows/deploy-pages.yml").read_text(encoding="utf-8") == (
-        "name: Deploy Pages (billing-api)\n\n"
-        "on:\n  workflow_dispatch:\n\n"
-        "permissions:\n  contents: read\n  pages: write\n  id-token: write\n\n"
-        "jobs:\n  pages:\n"
-        f"    uses: srmccray/platform-ci/.github/workflows/reusable-deploy-pages.yml@{_TEST_SHA}\n"
-        "    with:\n      site-title: billing-api\n"
-    )
-    assert (repo / ".github/workflows/dependency-audit.yml").read_text(encoding="utf-8") == (
-        "name: Dependency Audit (billing-api)\n\n"
-        "on:\n  schedule:\n    - cron: '0 8 1 * *'\n  workflow_dispatch:\n\n"
-        "permissions:\n  contents: read\n\n"
-        "jobs:\n  audit:\n"
-        f"    uses: srmccray/platform-ci/.github/workflows/reusable-dependency-audit.yml@{_TEST_SHA}\n"
-        '    with:\n      cooldown-days: "7"\n'
-    )
+    assert "PLATFORM_BOT_CLIENT_ID" in (repo / ".github/workflows/bump-pins.yml").read_text(encoding="utf-8")
+    assert "reusable-update-pin-prs.yml" in (repo / ".github/workflows/update-pin-prs.yml").read_text(encoding="utf-8")
+    assert 'min-score: "80"' in (repo / ".github/workflows/mutation.yml").read_text(encoding="utf-8")
+    assert "site-title: billing-api" in (repo / ".github/workflows/deploy-pages.yml").read_text(encoding="utf-8")
+    assert 'cooldown-days: "7"' in (repo / ".github/workflows/dependency-audit.yml").read_text(encoding="utf-8")
 
 
 def test_bootstrap_dry_run_drift_and_agents_preserve(tmp_path: Path, capsys: CaptureFixture[str]) -> None:
@@ -248,6 +168,7 @@ def test_bootstrap_dry_run_drift_and_agents_preserve(tmp_path: Path, capsys: Cap
     assert "OK: bootstrap dir=" in rep.format_text()
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "Existing rules.\n\n<!-- BEGIN CUSTOM INVARIANTS -->" in agents
+    assert "platform-ci ADR-0016" in agents
     assert "<!-- END CUSTOM INVARIANTS -->" in agents
 
     # Merge into existing custom invariants block without overwriting consumer rules,

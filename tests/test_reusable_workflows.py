@@ -146,3 +146,17 @@ def test_migrations_dir_input_drives_the_alembic_filter() -> None:
     ]
     assert text.count("inputs.migrations-dir") == 1, "used only in the paths filter"
 
+
+def test_reusable_pin_workflows_handle_optional_app_secrets_gracefully() -> None:
+    """TASK-0031: unconfigured template/new repos must not fail when App secrets are unset."""
+    repo_root = Path.cwd().parent if Path.cwd().name == "mutants" else Path.cwd()
+    for name in ("reusable-bump-pins.yml", "reusable-update-pin-prs.yml"):
+        text = (repo_root / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        assert "required: false" in text
+        assert "HAS_APP: ${{ secrets.client-id != '' && secrets.private-key != '' }}" in text
+        assert "env.HAS_APP == 'true'" in text
+        assert "env.HAS_APP != 'true'" in text
+    release = (repo_root / ".github" / "workflows" / "reusable-release.yml").read_text(encoding="utf-8")
+    assert "repositories:" not in release
+    assert "::warning::Failed to dispatch" in release
+

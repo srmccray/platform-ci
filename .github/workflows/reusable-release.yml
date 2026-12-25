@@ -94,7 +94,6 @@ jobs:
           client-id: ${{ secrets.client-id }}
           private-key: ${{ secrets.private-key }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ steps.next.outputs.consumer-names }}
           permission-contents: write
       - name: Dispatch first-party-release to consumers
         if: steps.app-token.outputs.token != ''
@@ -106,13 +105,16 @@ jobs:
           BUMP: ${{ steps.next.outputs.bump }}
         run: |
           for consumer in $CONSUMERS; do
-            gh api --method POST "repos/$consumer/dispatches" \
+            if gh api --method POST "repos/$consumer/dispatches" \
               -f event_type=first-party-release \
               -f "client_payload[repo]=$GITHUB_REPOSITORY" \
               -f "client_payload[tag]=$TAG" \
               -f "client_payload[sha]=$SHA" \
-              -f "client_payload[bump]=$BUMP"
-            echo "Dispatched $TAG to $consumer"
+              -f "client_payload[bump]=$BUMP"; then
+              echo "Dispatched $TAG to $consumer"
+            else
+              echo "::warning::Failed to dispatch $TAG to $consumer (check GitHub App installation)"
+            fi
           done
       - name: Explain skipped dispatch
         if: steps.publish.outputs.tag != '' && steps.next.outputs.consumers != '' && env.HAS_APP != 'true'

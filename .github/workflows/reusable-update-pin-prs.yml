@@ -22,10 +22,10 @@ on:
     secrets:
       client-id:
         description: GitHub App client id (contents, pull requests, workflows write)
-        required: true
+        required: false
       private-key:
         description: GitHub App private key
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -34,9 +34,15 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      HAS_APP: ${{ secrets.client-id != '' && secrets.private-key != '' }}
     steps:
+      - name: Explain skipped pin PR update when App secrets are unset
+        if: env.HAS_APP != 'true'
+        run: echo "::warning::PLATFORM_BOT_CLIENT_ID / PLATFORM_BOT_PRIVATE_KEY secrets are not set; skipping."
       - name: Mint GitHub App token
         id: app-token
+        if: env.HAS_APP == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.client-id }}
@@ -46,6 +52,7 @@ jobs:
           permission-workflows: write
 
       - name: Update auto-merge pin PRs that are behind
+        if: env.HAS_APP == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
