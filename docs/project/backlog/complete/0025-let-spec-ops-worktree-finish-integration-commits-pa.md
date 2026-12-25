@@ -3,6 +3,8 @@ id: '0025'
 title: Let spec-ops worktree finish integration commits pass the pre-commit graph
   check
 status: Complete
+prs:
+  - "commit:04cb577"
 dependencies:
 - TASK-0021
 - TASK-0022
