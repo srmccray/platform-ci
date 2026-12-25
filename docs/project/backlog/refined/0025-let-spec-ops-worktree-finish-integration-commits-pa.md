@@ -4,6 +4,7 @@ title: "Let spec-ops worktree finish integration commits pass the pre-commit gra
 status: Refined
 created: 2026-12-24
 target_bc: scaffold
+allows_dependencies: true
 dependencies:
   - TASK-0021
   - TASK-0022
