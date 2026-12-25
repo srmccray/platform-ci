@@ -54,9 +54,15 @@ These security and supply-chain guardrails are non-negotiable across all autonom
    - Keep `[project].dependencies = []` strictly pure Python 3.13 stdlib so downstream services install `platform-ci` solely in `[dependency-groups] dev` without bloating `uv export --no-dev` Lambda container images.
    - Cloud SDKs (such as `boto3`) must remain optional extras (`[project.optional-dependencies] aws`).
 5. **Immutable Supply-Chain Pinning & Cooldown (`ADR-0014`)**:
-   - Pin all GitHub Actions `uses:` references to 40-char commit SHAs (zero mutable tags, zero `version: "latest"`), all container images to `@sha256:` digests, and keep `open-pull-requests-limit: 0` in `.github/dependabot.yml` with a `>= 7 day` release-age cooldown on periodic human-reviewed updates.
+   - Pin all GitHub Actions `uses:` references to 40-char commit SHAs (zero mutable tags, zero `version: "latest"`), all container images to `@sha256:` digests, and keep `open-pull-requests-limit: 0` in `.github/dependabot.yml` with a `>= 7 day` release-age cooldown on periodic human-reviewed updates of third-party dependencies. First-party `srmccray/*` releases propagate automatically (ADR-0016, below).
 6. **Upstream-First 40-Char SHA Polyrepo Contract Discipline (`ADR-0015`)**:
    - Workflow inputs, composite action interfaces, and `platform-ci` CLI flags are version-locked together in single commits and consumed downstream by 40-char commit SHA. Never break existing caller contracts without an explicit versioned migration.
+7. **Release-Driving Commit Messages (ADR-0016, platform-ci ADR-0016)**:
+   - Every green push to `main` is tagged from the conventional-commit subjects since the last release tag, and the release is pushed into platform-cdk, identity-service, movie-ranking-v2 and local-weather as pin-bump PRs that **auto-merge unless the bump is major**. The subject you write decides what ships:
+     - `feat(...)` → minor; `fix(...)`, `perf(...)`, `revert(...)` → patch; `docs`, `chore`, `ci`, `test`, `refactor`, `build`, `style` → no release.
+     - Any change a consumer could break on (workflow inputs, outputs or secrets; composite action inputs; CLI subcommands, flags, exit codes or JSON fields; `[tool.platform_ci.*]` keys or defaults; or a stricter gate that fails consumers that passed before) **must** be `type(scope)!: ...` or carry a `BREAKING CHANGE: <what consumers must change>` footer. That makes a major release, which leaves auto-merge off downstream. When unsure, mark it breaking.
+     - `spec-ops worktree finish` keeps your branch's first commit subject only when it names the task (`fix(task-0021): ...`, `feat(task-0021)!: ...`); otherwise it writes `feat(task-XXXX): <title>`, which is a minor release. With PR squash-merges the PR title becomes the subject: give it the same type.
+   - Before merging, `uv run platform-ci release next-version` shows the release your commits will cut.
 <!-- END CUSTOM INVARIANTS -->
 
 ---

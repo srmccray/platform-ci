@@ -19,6 +19,17 @@ This guide wires a provider repository (`platform-ci`, `platform-cdk`, or `ident
 
 Version fields in `package.json` and `pyproject.toml` are not rewritten. The tag is the release identifier.
 
+## Writing commits that release correctly
+
+Consumers auto-merge minor and patch releases, so the commit subject is the review gate:
+
+- Mark anything a consumer could break on with `!` (`feat(task-0042)!: rename ttlSeconds to ttl`) or a footer `BREAKING CHANGE: <what consumers must change>`. Examples: removed or renamed exports, props, workflow inputs or CLI flags; changed defaults; changed construct or logical ids; a stricter gate. The release is then major, and every consumer PR waits for review.
+- `spec-ops worktree finish` keeps the branch's first commit subject only when it names the task (`fix(task-0042): ...`). Otherwise it writes `feat(task-0042): <title>`, a minor release. Choose the type deliberately: `refactor`, `test`, `docs`, `ci` and `chore` release nothing.
+- With PR squash-merges, the PR title becomes the subject.
+- Check before merging with `uv run platform-ci release next-version`.
+
+Each repository's `AGENTS.md` repeats these rules for coding agents.
+
 ## 1. Create the GitHub App (once)
 
 1. GitHub → Settings → Developer settings → GitHub Apps → New GitHub App. Disable the webhook.

@@ -31,5 +31,5 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0027 (Complete)**: [`0027-accept-first-party-pin-only-prs-in-specops-guard-ve`](complete/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
 - **TASK-0028 (Complete)**: [`0028-release-next-version-cli-and-reusable-release-workf`](complete/0028-release-next-version-cli-and-reusable-release-workf.md)
 - **TASK-0029 (Complete)**: [`0029-bump-pins-cli-and-reusable-bump-pins-workflow`](complete/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)
-- **TASK-0030 (Refined)**: [`0030-document-release-driving-commit-messages-and-automa`](refined/0030-document-release-driving-commit-messages-and-automa.md)
+- **TASK-0030 (Complete)**: [`0030-document-release-driving-commit-messages-and-automa`](complete/0030-document-release-driving-commit-messages-and-automa.md)
 - **TASK-0031 (Proposed)**: [`0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners`](proposed/0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners.md)

@@ -1,17 +1,16 @@
 ---
 id: '0030'
-title: "Document release-driving commit messages and automated pin bumps for agents"
-status: Refined
-created: 2026-12-24
-target_bc: release
+title: Document release-driving commit messages and automated pin bumps for agents
+status: Complete
 dependencies:
-  - TASK-0029
+- TASK-0029
 governing_adrs:
-  - ADR-0016
+- ADR-0016
 governing_prds:
-  - PRD-0008
+- PRD-0008
 governing_stories:
-  - US-0011
+- US-0011
+target_bc: release
 ---
 
 # TASK-0030: Document release-driving commit messages and automated pin bumps for agents
