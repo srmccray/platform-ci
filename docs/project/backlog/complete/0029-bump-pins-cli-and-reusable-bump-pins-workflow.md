@@ -1,20 +1,19 @@
 ---
-id: '0029'
-title: "Bump-pins CLI and reusable-bump-pins workflow"
-status: Refined
-created: 2026-12-24
+id: 0029
+title: Bump-pins CLI and reusable-bump-pins workflow
+status: Complete
+dependencies:
+- TASK-0027
+- TASK-0028
+governing_adrs:
+- ADR-0014
+- ADR-0016
+governing_prds:
+- PRD-0008
+governing_stories:
+- US-0011
 target_bc: release
 allows_dependencies: true
-dependencies:
-  - TASK-0027
-  - TASK-0028
-governing_adrs:
-  - ADR-0014
-  - ADR-0016
-governing_prds:
-  - PRD-0008
-governing_stories:
-  - US-0011
 ---
 
 # TASK-0029: Bump-pins CLI and reusable-bump-pins workflow

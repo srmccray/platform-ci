@@ -67,6 +67,7 @@ only_mutate = [
     "src/platform_ci/specops_guard/pin_bump.py",
     "src/platform_ci/core/pins.py",
     "src/platform_ci/release/versioning.py",
+    "src/platform_ci/release/bump.py",
     "src/platform_ci/specops_guard/mutation_gate.py",
     "src/platform_ci/specops_guard/branch_protection.py",
     "src/platform_ci/scaffold/hooks.py",

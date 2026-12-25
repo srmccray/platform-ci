@@ -40,3 +40,10 @@ def mask_pin_line(line: str) -> str:
     """
     masked = SHA_RE.sub(SHA_MASK, line.rstrip("\r\n"))
     return _TAG_COMMENT_RE.sub("", masked).rstrip()
+
+
+def set_tag_comment(line: str, tag: str) -> str:
+    """Replace or append a trailing ``# <tag>`` comment, keeping the line ending."""
+    body = line.rstrip("\r\n")
+    ending = line[len(body) :]
+    return f"{_TAG_COMMENT_RE.sub('', body).rstrip()} # {tag}{ending}"

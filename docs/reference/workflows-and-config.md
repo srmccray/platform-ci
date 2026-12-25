@@ -107,6 +107,12 @@ Reusable workflows intentionally omit top-level `concurrency:` so callers own co
   - Optional inputs: `min-score` (`"80"`), `python-version` (`"3.13"`)
 - **`reusable-dependency-audit.yml`**
   - Optional inputs: `cooldown-days` (`"7"`), `node-dirs` (`infra`)
+- **`reusable-bump-pins.yml`** (ADR-0016)
+  - Required inputs: `repo`, `tag`, `sha` (from the `first-party-release` dispatch payload)
+  - Optional inputs: `bump` (`patch`; `major` leaves auto-merge off), `merge-method` (`squash`), `base-branch` (`main`), `node-version` (`"22"`)
+  - Secrets: `client-id`, `private-key` (GitHub App with contents, pull requests and workflows write)
+  - Outputs: `pr-url` (empty when no pins changed)
+  - Runs `bump-pins`, `uv lock` and `npm install --package-lock-only --ignore-scripts` as needed, then `supply-chain`. Force-pushes `platform-pins/<provider-name>` (rebuilt from `base-branch` on every run) and opens or updates its PR. Needs "Allow auto-merge" enabled on the repository
 - **`reusable-release.yml`** (ADR-0016)
   - Required inputs: `ref` (the green CI run's head SHA, e.g. `github.event.workflow_run.head_sha`)
   - Optional inputs: `tag-prefix` (`""`, uses config), `path` (`""`, uses config)

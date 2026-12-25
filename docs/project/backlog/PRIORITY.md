@@ -30,4 +30,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0026 (Proposed)**: [`0026-run-pr-aws-preflight-when-the-caller-workflow-chan`](proposed/0026-run-pr-aws-preflight-when-the-caller-workflow-chan.md)
 - **TASK-0027 (Complete)**: [`0027-accept-first-party-pin-only-prs-in-specops-guard-ve`](complete/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
 - **TASK-0028 (Complete)**: [`0028-release-next-version-cli-and-reusable-release-workf`](complete/0028-release-next-version-cli-and-reusable-release-workf.md)
-- **TASK-0029 (Refined)**: [`0029-bump-pins-cli-and-reusable-bump-pins-workflow`](refined/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)
+- **TASK-0029 (Complete)**: [`0029-bump-pins-cli-and-reusable-bump-pins-workflow`](complete/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)

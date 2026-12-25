@@ -76,8 +76,60 @@ jobs:
 
 `platform-ci` itself calls `./.github/workflows/reusable-release.yml`.
 
+## 4. Wire up each consumer
+
+1. In the consumer's `pyproject.toml`, turn on the PR-gate exemption so pin-bump PRs pass without a `SpecOps-Task` trailer:
+
+   ```toml
+   [tool.platform_ci.specops_guard]
+   first_party_owners = ["srmccray"]
+   ```
+
+2. Enable **Settings → General → Allow auto-merge**. Keep the CI and `pr-aws-preflight` checks required by branch protection: auto-merge waits for them.
+3. Add `.github/workflows/bump-pins.yml`:
+
+   ```yaml
+   name: Bump first-party pins
+
+   on:
+     repository_dispatch:
+       types: [first-party-release]
+     workflow_dispatch:
+       inputs:
+         repo: { description: "Provider (owner/name)", required: true, type: string }
+         tag: { description: "Release tag", required: true, type: string }
+         sha: { description: "40-char release SHA", required: true, type: string }
+         bump: { description: "major | minor | patch", required: false, type: string, default: patch }
+
+   permissions:
+     contents: read
+
+   concurrency:
+     group: bump-pins-${{ github.event.client_payload.repo || inputs.repo }}
+     cancel-in-progress: false
+
+   jobs:
+     bump:
+       uses: srmccray/platform-ci/.github/workflows/reusable-bump-pins.yml@<40-char-sha> # v0.1.0
+       with:
+         repo: ${{ github.event.client_payload.repo || inputs.repo }}
+         tag: ${{ github.event.client_payload.tag || inputs.tag }}
+         sha: ${{ github.event.client_payload.sha || inputs.sha }}
+         bump: ${{ github.event.client_payload.bump || inputs.bump }}
+       secrets:
+         client-id: ${{ secrets.PLATFORM_BOT_CLIENT_ID }}
+         private-key: ${{ secrets.PLATFORM_BOT_PRIVATE_KEY }}
+   ```
+
+4. Add the consumer to the provider's `[tool.platform_ci.release] consumers`.
+
+Each provider gets one branch, `platform-pins/<provider-name>`, rebuilt from `main` on every release, so a newer release replaces an unmerged older one. Major releases open the PR with auto-merge off.
+
 ## Troubleshooting
 
 - **No tag after a merge**: the commits since the last tag contain no `feat`, `fix`, `perf`, `revert` or breaking change. Check with `uv run platform-ci release next-version`.
 - **`<tag> already exists; a newer run released first`**: two merges finished CI out of order. The later run tagged first, and the earlier commit's changes are already in that tag.
 - **Warning that consumers were not notified**: the App secrets are missing from the provider repository.
+- **A pin PR has merge conflicts**: two providers' bumps both touched `pyproject.toml` or `uv.lock`, and one merged first. Re-run **Bump first-party pins** from the Actions tab with the same inputs. The branch is rebuilt from current `main`.
+- **`gh pr merge --auto` fails**: "Allow auto-merge" is off for the repository. The PR is still open and can be merged by hand.
+- **A pin-only PR fails `specops-guard --verify-pr`**: `first_party_owners` is missing, or the PR changed a line that doesn't name `srmccray/<repo>`. The error message names the line.
