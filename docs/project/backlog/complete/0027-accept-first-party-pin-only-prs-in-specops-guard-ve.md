@@ -2,6 +2,8 @@
 id: '0027'
 title: Accept first-party pin-only PRs in specops-guard verify-pr
 status: Complete
+prs:
+  - "commit:6657a95"
 dependencies:
 - TASK-0007
 governing_adrs:
