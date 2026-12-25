@@ -18,6 +18,9 @@ on:
       static-build-cmd: { required: false, type: string, default: "npm run build" }
       static-exclude-args: { required: false, type: string, default: "" }
       run-migrations: { required: false, type: boolean, default: true }
+      # Directory whose changes trigger `alembic upgrade head` (TASK-0034), for consumers
+      # that keep migrations inside their package, e.g. src/<pkg>/migrations.
+      migrations-dir: { required: false, type: string, default: "alembic" }
       enable-cdk-deploy: { required: false, type: string, default: "true" }
       enable-smoke-check: { required: false, type: string, default: "true" }
       domain-name: { required: false, type: string, default: "" }
@@ -146,7 +149,7 @@ jobs:
             infra:
               - '${{ inputs.infra-dir }}/**'
             alembic:
-              - 'alembic/**'
+              - '${{ inputs.migrations-dir }}/**'
               - 'alembic.ini'
             static:
               - "${{ inputs.static-dir || 'static' }}/**"
