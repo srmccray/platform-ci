@@ -12,3 +12,4 @@
 | `US-0008` | Bootstrap a polyrepo service and sync worktree-safe SpecOps git hooks | Accepted | Dev | FEAT-SCAF-08 | `PRD-0006` |
 | `US-0009` | Migrate movie-ranking-v2 and then identity-service onto SHA-pinned platform-ci | Accepted | Dev | FEAT-SCAF-09 | `PRD-0006` |
 | `US-0010` | Onboard autonomous agents and new polyrepo projects with drift-checked documentation | Accepted | Dev | FEAT-SCAF-10 | `PRD-0006` |
+| `US-0011` | Propagate tagged first-party releases to consumers as gated pin-bump PRs | Accepted | Dev | FEAT-REL-11 | `PRD-0008` |

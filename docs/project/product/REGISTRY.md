@@ -9,3 +9,4 @@
 | [`PRD-0005`](accepted/prd-0005-reusable-github-workflows-and-composite-actions.md) | Reusable GitHub Workflows and Composite Actions | Accepted | Ops | `cli` |
 | [`PRD-0006`](accepted/prd-0006-polyrepo-service-bootstrap-and-ecosystem-docs.md) | Polyrepo Service Bootstrap and Ecosystem Docs | Accepted | Dev | `scaffold` |
 | [`PRD-0007`](accepted/prd-0007-shared-smoke-verification-and-static-docs-builder-cli.md) | Shared Smoke Verification and Static Docs Builder CLI | Accepted | Ops | `scaffold` |
+| [`PRD-0008`](accepted/prd-0008-automated-first-party-release-propagation.md) | Automated First-Party Release Propagation | Accepted | Dev | `release` |
