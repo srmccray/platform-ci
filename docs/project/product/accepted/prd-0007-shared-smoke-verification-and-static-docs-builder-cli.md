@@ -45,4 +45,4 @@ component: scaffold
 - [`TASK-0017`: Execute movie-ranking-v2 Milestone 17 SpecOps cutover onto SHA-pinned platform-ci](../../backlog/complete/0017-execute-movie-ranking-v2-milestone-17-cutover-onto.md)
 - [`TASK-0018`: Harden CLI, hooks, and workflows for UV workspace, portal, and OIDC parity](../../backlog/complete/0018-harden-cli-hooks-and-workflows-for-uv-workspace-po.md)
 - [`TASK-0019`: Execute identity-service Milestone 6 cutover onto SHA-pinned platform-ci](../../backlog/complete/0019-execute-identity-service-milestone-6-cutover-onto-.md)
-- [`TASK-0033`: Smoke check accepts a sign-in redirect for gated SPAs](../../backlog/refined/0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas.md)
+- [`TASK-0033`: Smoke check accepts a sign-in redirect for gated SPAs](../../backlog/complete/0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas.md)

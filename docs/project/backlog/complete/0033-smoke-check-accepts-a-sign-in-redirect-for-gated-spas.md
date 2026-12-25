@@ -1,7 +1,8 @@
 ---
 id: '0033'
 title: Smoke check accepts a sign-in redirect for gated SPAs
-status: Refined
+status: Complete
+prs: ["#2"]
 dependencies: []
 governing_adrs:
 - ADR-0016
@@ -54,3 +55,7 @@ Scenario: Gated root fails when it serves the SPA anonymously
 2. A workflow contract test confirms that both reusable workflows declare the input with default `""`, pass it through `env` (no `${{ }}` inside `run:`), and add the flag only when it is non-empty.
 3. `docs/reference/cli.md` and the workflow reference document the flag and the input.
 4. `uv run pytest`, `uv run platform-ci invariants --all` and `uv run spec-ops health` pass.
+
+## Completion Evidence (2026-12-25)
+
+Released in **v0.3.0** (`7617f733ba93d5972da52cc24438c7835ac32d47`). It reached the consumers as auto-merged pin bumps, including local-weather #25. With the flag and input unset, behaviour is unchanged. `smoke.py` joined the mutation scope at 81% (211/261 killed).
