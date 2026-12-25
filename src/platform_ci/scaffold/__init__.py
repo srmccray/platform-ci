@@ -3,6 +3,7 @@
 from platform_ci.scaffold.bootstrap import (
     BootstrapReport,
     bootstrap_repository,
+    merge_agents_custom_invariants,
     validate_ci_sha,
 )
 from platform_ci.scaffold.docs_builder import (
@@ -46,6 +47,7 @@ __all__ = [
     "check_zip_budget",
     "install_git_hooks",
     "make_http_v2_event",
+    "merge_agents_custom_invariants",
     "normalize_base_url",
     "render_markdown_to_html",
     "resolve_git_hooks_dir",

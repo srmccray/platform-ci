@@ -29,7 +29,7 @@ scenarios:
 Scenario: Bootstrap scaffolds supply-chain-compliant service CI and SpecOps files
   Given an empty or target repository directory and a 40-char platform-ci SHA
   When Dev runs `uv run platform-ci bootstrap --dir <tmp> --ci-sha <40-char-sha>`
-  Then the command exits 0 creating dependabot.yml, thin caller workflows, hooks, AGENTS.md invariants, and Dockerfile, and `uv run platform-ci supply-chain` passes on <tmp>
+  Then the command exits 0 creating dependabot.yml, thin caller workflows, AGENTS.md invariants, and Dockerfile, and `uv run platform-ci supply-chain` passes on <tmp>
 ```
 
 ```gherkin

@@ -129,9 +129,6 @@ def then_verify_bootstrap_and_hooks(ctx: dict[str, object]) -> None:
             ".github/workflows/deploy-pages.yml",
             ".github/workflows/dependency-audit.yml",
             "Dockerfile",
-            "scripts/hooks/pre-commit",
-            "scripts/hooks/commit-msg",
-            "scripts/hooks/pre-push",
             "AGENTS.md",
         ],
         "drifted": [],
@@ -205,7 +202,7 @@ def then_verify_bootstrap_and_hooks(ctx: dict[str, object]) -> None:
         'CMD ["app.main.handler"]\n'
     )
     assert (repo / "src" / "keep.py").read_text(encoding="utf-8") == "X = 1\n"
-    assert (repo / "scripts/hooks/pre-commit").read_text(encoding="utf-8") == HOOK_TEMPLATES["pre-commit"]
+    assert not (repo / "scripts" / "hooks").exists()
     assert (repo / ".github/workflows/mutation.yml").read_text(encoding="utf-8") == (
         "name: Mutation Gate (billing-api)\n\n"
         "on:\n  schedule:\n    - cron: '0 6 * * 1'\n  workflow_dispatch:\n\n"
@@ -253,14 +250,21 @@ def test_bootstrap_dry_run_drift_and_agents_preserve(tmp_path: Path, capsys: Cap
     assert "Existing rules.\n\n<!-- BEGIN CUSTOM INVARIANTS -->" in agents
     assert "<!-- END CUSTOM INVARIANTS -->" in agents
 
-    # Replace stale custom invariants block idempotently
+    # Merge into existing custom invariants block without overwriting consumer rules,
+    # while upgrading legacy bare ADR-0013..0015 lines in place.
     (tmp_path / "AGENTS.md").write_text(
-        "# Custom\n\n<!-- BEGIN CUSTOM INVARIANTS -->\nstale\n<!-- END CUSTOM INVARIANTS -->\n",
+        "# Custom\n\n<!-- BEGIN CUSTOM INVARIANTS -->\n"
+        "4. **Zero-Runtime-Bloat Stdlib CI (`ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.\n"
+        "7. **Consumer Rule**: Keep this.\n"
+        "<!-- END CUSTOM INVARIANTS -->\n",
         encoding="utf-8",
     )
     updated = bootstrap_repository(tmp_path, ci_sha=_TEST_SHA)
     assert "AGENTS.md" in updated.written
-    assert "stale" not in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    merged_agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "7. **Consumer Rule**: Keep this." in merged_agents
+    assert "platform-ci ADR-0013" in merged_agents
+    assert "(`ADR-0013`)" not in merged_agents
 
     # Drift detection without --force leaves file intact and reports drifted
     (tmp_path / ".github/dependabot.yml").write_text("version: 2\n", encoding="utf-8")

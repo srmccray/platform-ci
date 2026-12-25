@@ -37,13 +37,12 @@ uv run platform-ci bootstrap --dir . --ci-sha <40-char-platform-ci-sha> --servic
 uv run platform-ci bootstrap --dir . --ci-sha <40-char-platform-ci-sha> --service-name my-service --stack-name MyServiceStack --check
 ```
 
-`bootstrap` manages these 10 files:
+`bootstrap` manages these 9 files:
 
 - `.github/dependabot.yml` with `open-pull-requests-limit: 0` (`ADR-0014`)
 - `.github/workflows/ci.yml` plus thin SHA-pinned callers: `deploy.yml`, `mutation.yml`, `canary.yml`, `deploy-pages.yml`, and `dependency-audit.yml`
 - Digest-pinned ARM64 Lambda `Dockerfile`
-- `scripts/hooks/pre-commit`, `scripts/hooks/commit-msg`, and `scripts/hooks/pre-push`
-- `AGENTS.md` custom invariants block (`<!-- BEGIN CUSTOM INVARIANTS -->` ... `<!-- END CUSTOM INVARIANTS -->`)
+- `AGENTS.md` custom invariants block (`<!-- BEGIN CUSTOM INVARIANTS -->` ... `<!-- END CUSTOM INVARIANTS -->`), merging `platform-ci` rules idempotently without overwriting consumer rules
 
 ## 3. Install Worktree-Safe Git Hooks
 

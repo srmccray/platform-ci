@@ -1,19 +1,19 @@
 ---
 id: '0023'
-title: "bootstrap merges consumer CUSTOM INVARIANTS and stops scaffolding scripts/hooks copies"
-status: Refined
-created: 2026-12-24
+title: bootstrap merges consumer CUSTOM INVARIANTS and stops scaffolding scripts/hooks
+  copies
+status: Complete
+dependencies:
+- TASK-0022
+- TASK-0025
+governing_adrs:
+- ADR-0015
+governing_prds:
+- PRD-0006
+governing_stories:
+- US-0008
 target_bc: scaffold
 allows_dependencies: true
-dependencies:
-  - TASK-0022
-  - TASK-0025
-governing_adrs:
-  - ADR-0015
-governing_prds:
-  - PRD-0006
-governing_stories:
-  - US-0008
 ---
 
 # TASK-0023: bootstrap merges consumer CUSTOM INVARIANTS and stops scaffolding scripts/hooks copies

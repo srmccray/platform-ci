@@ -24,6 +24,6 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0020 (Complete)**: [`0020-author-root-readme-agent-polyrepo-onboarding-and-syn`](complete/0020-author-root-readme-agent-polyrepo-onboarding-and-syn.md)
 - **TASK-0021 (Complete)**: [`0021-hooks-compatible-with-spec-ops-worktree-finish-int`](complete/0021-hooks-compatible-with-spec-ops-worktree-finish-int.md)
 - **TASK-0022 (Complete)**: [`0022-clear-inherited-git-dir-and-related-variables-in-g`](complete/0022-clear-inherited-git-dir-and-related-variables-in-g.md)
-- **TASK-0023 (Refined)**: [`0023-bootstrap-merges-consumer-custom-invariants-and-st`](refined/0023-bootstrap-merges-consumer-custom-invariants-and-st.md)
+- **TASK-0023 (Complete)**: [`0023-bootstrap-merges-consumer-custom-invariants-and-st`](complete/0023-bootstrap-merges-consumer-custom-invariants-and-st.md)
 - **TASK-0024 (Complete)**: [`0024-run-pr-cdk-diff-from-the-infra-directory-and-reject`](complete/0024-run-pr-cdk-diff-from-the-infra-directory-and-reject.md)
 - **TASK-0025 (Complete)**: [`0025-let-spec-ops-worktree-finish-integration-commits-pa`](complete/0025-let-spec-ops-worktree-finish-integration-commits-pa.md)

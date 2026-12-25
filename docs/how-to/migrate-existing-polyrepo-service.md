@@ -97,7 +97,7 @@ Keep service-specific scripts in each consumer repo (they import service interna
 ## Upstream-First SHA Bump & Cooldown Workflow (`ADR-0014`, `ADR-0015`)
 
 1. Land workflow/CLI changes in `platform-ci` `main` first and obtain the new 40-char commit SHA.
-2. In the consumer repo, update `[tool.uv.sources] platform-ci = { ..., rev = "<new-40-sha>" }`, run `uv lock`, and update caller `uses: srmccray/platform-ci/.github/workflows/reusable-*.yml@<new-40-sha>` (or re-run `platform-ci bootstrap --force --ci-sha <new-40-sha>`).
+2. In the consumer repo, update `[tool.uv.sources] platform-ci = { ..., rev = "<new-40-sha>" }`, run `uv lock`, and update caller `uses: srmccray/platform-ci/.github/workflows/reusable-*.yml@<new-40-sha>`.
 3. For periodic dependency updates, run `uv run platform-ci dependency-audit --cooldown-days 7 --json` to generate `uv lock --upgrade --exclude-newer <utc_cutoff>` commands.
 
 ---

@@ -7,8 +7,6 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from platform_ci.scaffold.hooks import HOOK_TEMPLATES
-
 _SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 _CHECKOUT_SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
 _UV_SHA = "36300bab3f61b84e19f32b6bd26b7897f3c7e951"
@@ -17,12 +15,30 @@ _UV_IMG_DIGEST = "9a23023be68b2ed09750ae636228e903a54a05ea56ed03a934d00fe9fbeded
 _LAMBDA_IMG_DIGEST = "52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a"
 _CUSTOM_START = "<!-- BEGIN CUSTOM INVARIANTS -->"
 _CUSTOM_END = "<!-- END CUSTOM INVARIANTS -->"
-_CUSTOM_BLOCK = (
-    f"{_CUSTOM_START}\n"
-    "4. **Zero-Runtime-Bloat Stdlib CI (`ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.\n"
-    "5. **Immutable Supply-Chain Pinning (`ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.\n"
-    "6. **Upstream-First Polyrepo Contracts (`ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.\n"
-    f"{_CUSTOM_END}"
+_PLATFORM_CI_START = "<!-- platform-ci:begin -->"
+_PLATFORM_CI_END = "<!-- platform-ci:end -->"
+_PLATFORM_CI_RULES = (
+    f"{_PLATFORM_CI_START}\n"
+    "- **Zero-Runtime-Bloat Stdlib CI (`platform-ci ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.\n"
+    "- **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.\n"
+    "- **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.\n"
+    f"{_PLATFORM_CI_END}"
+)
+_CUSTOM_BLOCK = f"{_CUSTOM_START}\n{_PLATFORM_CI_RULES}\n{_CUSTOM_END}"
+_LEGACY_LINES = frozenset(
+    {
+        "4. **Zero-Runtime-Bloat Stdlib CI (`ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.",
+        "5. **Immutable Supply-Chain Pinning (`ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.",
+        "6. **Upstream-First Polyrepo Contracts (`ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.",
+    }
+)
+_OUTER_RE = re.compile(
+    rf"{re.escape(_CUSTOM_START)}((?:(?!{re.escape(_CUSTOM_START)}).)*?){re.escape(_CUSTOM_END)}",
+    re.DOTALL,
+)
+_INNER_RE = re.compile(
+    rf"{re.escape(_PLATFORM_CI_START)}((?:(?!{re.escape(_PLATFORM_CI_START)}).)*?){re.escape(_PLATFORM_CI_END)}",
+    re.DOTALL,
 )
 
 
@@ -176,22 +192,34 @@ def _render_templates(
             'CMD ["app.main.handler"]\n'
         ),
     }
-    for hook_name, hook_body in HOOK_TEMPLATES.items():
-        templates[f"scripts/hooks/{hook_name}"] = hook_body
     return templates
 
 
-def _expected_agents_md(existing_text: str | None) -> str:
+def merge_agents_custom_invariants(existing_text: str | None) -> str:
+    """Idempotently merge platform-ci custom invariants into AGENTS.md content."""
     if existing_text is None:
         return f"# Agent Operating Manual\n\n{_CUSTOM_BLOCK}\n"
-    if _CUSTOM_START in existing_text and _CUSTOM_END in existing_text:
-        pattern = re.compile(
-            rf"{re.escape(_CUSTOM_START)}.*?{re.escape(_CUSTOM_END)}",
-            re.DOTALL,
+    match = _OUTER_RE.search(existing_text)
+    if match is None:
+        sep = "" if existing_text.endswith("\n\n") else ("\n" if existing_text.endswith("\n") else "\n\n")
+        return f"{existing_text}{sep}{_CUSTOM_BLOCK}\n"
+    inner = match.group(1)
+    sub = _INNER_RE.search(inner)
+    if sub is not None:
+        new_inner = inner[: sub.start()] + _PLATFORM_CI_RULES + inner[sub.end() :]
+        merged = f"{_CUSTOM_START}{new_inner}{_CUSTOM_END}"
+    else:
+        lines = [ln for ln in inner.splitlines() if ln.strip() not in _LEGACY_LINES]
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        while lines and not lines[-1].strip():
+            lines.pop()
+        merged = (
+            f"{_CUSTOM_START}\n" + "\n".join(lines) + f"\n{_PLATFORM_CI_RULES}\n{_CUSTOM_END}"
+            if lines
+            else _CUSTOM_BLOCK
         )
-        return pattern.sub(_CUSTOM_BLOCK, existing_text, count=1)
-    sep = "" if existing_text.endswith("\n\n") else ("\n" if existing_text.endswith("\n") else "\n\n")
-    return f"{existing_text}{sep}{_CUSTOM_BLOCK}\n"
+    return existing_text[: match.start()] + merged + existing_text[match.end() :]
 
 
 def bootstrap_repository(
@@ -212,7 +240,7 @@ def bootstrap_repository(
     )
     agents_path = root / "AGENTS.md"
     existing_agents = agents_path.read_text(encoding="utf-8") if agents_path.is_file() else None
-    rendered["AGENTS.md"] = _expected_agents_md(existing_agents)
+    rendered["AGENTS.md"] = merge_agents_custom_invariants(existing_agents)
 
     written: list[str] = []
     drifted: list[str] = []

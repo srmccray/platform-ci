@@ -25,7 +25,7 @@
 | `lambda-smoke` | `[--handler-module MOD:FN / --handler MOD:FN] [--zip PATH] [--max-zip-mb MB] [--check-db] [--check-oidc] [--default-test-env] [--env K=V] [--json]` | Verify Lambda zip archive size budget and offline API Gateway v2 `/healthz` + OIDC handler invocation |
 | `build-docs` | `[--docs-dir DIR] [--out DIR] [--base-url PREFIX] [--site-title TITLE] [--openapi-file FILE]` | Compile Diataxis Markdown (GFM tables, fenced code, rewritten `.html` links, optional `openapi.json`) to static HTML |
 | `hooks` | `[install] [--repo DIR] [--check] [--json]` | Install or verify worktree-safe POSIX `pre-commit`, `commit-msg`, and `pre-push` hooks using `git rev-parse --git-path hooks` |
-| `bootstrap` | `[--dir DIR] --ci-sha SHA40 [--service-name NAME] [--stack-name STACK] [--check] [--dry-run] [--force] [--json]` | Generate or verify `.github/dependabot.yml`, thin SHA-pinned workflow callers, `AGENTS.md` custom invariants, `scripts/hooks/*`, and ARM64 `Dockerfile` |
+| `bootstrap` | `[--dir DIR] --ci-sha SHA40 [--service-name NAME] [--stack-name STACK] [--check] [--dry-run] [--force] [--json]` | Generate or verify `.github/dependabot.yml`, thin SHA-pinned workflow callers, idempotently merged `AGENTS.md` custom invariants, and ARM64 `Dockerfile` |
 
 ---
 
