@@ -16,7 +16,8 @@ components = [
   { id = "supply_chain", name = "40-Char SHA Pins, Container Digests, npm/uv Guards & Cooldown Audit", path = "src/platform_ci/supply_chain" },
   { id = "specops_guard", name = "Bidirectional PMaC Graph Verifier & PR SpecOps-Task Gate", path = "src/platform_ci/specops_guard" },
   { id = "aws_preflight", name = "Resource-Scoped AWS IAM Simulator, cdk diff Detector & Mutation Gate", path = "src/platform_ci/aws_preflight" },
-  { id = "scaffold", name = "Polyrepo Service Bootstrap & Workflow Caller Templates", path = "src/platform_ci/scaffold" }
+  { id = "scaffold", name = "Polyrepo Service Bootstrap & Workflow Caller Templates", path = "src/platform_ci/scaffold" },
+  { id = "release", name = "Conventional-Commit Release Tagging & First-Party Pin Bumps", path = "src/platform_ci/release" }
 ]
 
 [vertical_slices]

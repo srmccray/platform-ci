@@ -15,6 +15,7 @@ PLUGIN_MODULES: tuple[str, ...] = (
     "platform_ci.specops_guard.cli",
     "platform_ci.aws_preflight.cli",
     "platform_ci.scaffold.cli",
+    "platform_ci.release.cli",
 )
 
 

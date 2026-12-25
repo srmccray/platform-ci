@@ -1,19 +1,18 @@
 ---
-id: '0028'
-title: "Release next-version CLI and reusable-release workflow"
-status: Refined
-created: 2026-12-24
+id: 0028
+title: Release next-version CLI and reusable-release workflow
+status: Complete
+dependencies:
+- TASK-0027
+governing_adrs:
+- ADR-0014
+- ADR-0016
+governing_prds:
+- PRD-0008
+governing_stories:
+- US-0011
 target_bc: release
 allows_dependencies: true
-dependencies:
-  - TASK-0027
-governing_adrs:
-  - ADR-0014
-  - ADR-0016
-governing_prds:
-  - PRD-0008
-governing_stories:
-  - US-0011
 ---
 
 # TASK-0028: Release next-version CLI and reusable-release workflow

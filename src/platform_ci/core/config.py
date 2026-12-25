@@ -60,6 +60,7 @@ class InvariantsConfig:
         "specops_guard",
         "aws_preflight",
         "scaffold",
+        "release",
         "cli",
     )
     allowed_bc_deps: tuple[tuple[str, tuple[str, ...]], ...] = ()
@@ -200,6 +201,27 @@ class SpecopsGuardConfig:
         )
 
 
+@dataclass(frozen=True)
+class ReleaseConfig:
+    """Configuration for conventional-commit releases ([tool.platform_ci.release])."""
+
+    tag_prefix: str = "v"
+    path: str = ""
+    initial_version: str = "0.1.0"
+    consumers: tuple[str, ...] = ()
+
+    @classmethod
+    def from_mapping(cls, raw: Mapping[str, object]) -> ReleaseConfig:
+        """Build ReleaseConfig; consumers are ``owner/name`` repositories to notify."""
+        defaults = cls()
+        return cls(
+            tag_prefix=str(raw.get("tag_prefix", defaults.tag_prefix)),
+            path=str(raw.get("path", defaults.path)),
+            initial_version=str(raw.get("initial_version", defaults.initial_version)),
+            consumers=_str_tuple(raw.get("consumers"), defaults.consumers),
+        )
+
+
 DEFAULT_PRE_PUSH_COMMANDS: tuple[str, ...] = (
     "uv lock --check",
     "uv run ruff check src tests",
@@ -235,6 +257,7 @@ class PlatformCiConfig:
     branch_protection: BranchProtectionConfig = BranchProtectionConfig()
     specops_guard: SpecopsGuardConfig = SpecopsGuardConfig()
     hooks: HooksConfig = HooksConfig()
+    release: ReleaseConfig = ReleaseConfig()
 
     @classmethod
     def from_pyproject(cls, repo_root: Path) -> PlatformCiConfig:
@@ -256,6 +279,7 @@ class PlatformCiConfig:
         bp_raw = pci.get("branch_protection", {})
         sg_raw = pci.get("specops_guard", {})
         hooks_raw = pci.get("hooks", {})
+        rel_raw = pci.get("release", {})
         return cls(
             invariants=(
                 InvariantsConfig.from_mapping(inv_raw)
@@ -285,4 +309,7 @@ class PlatformCiConfig:
             hooks=HooksConfig.from_mapping(hooks_raw)
             if isinstance(hooks_raw, Mapping)
             else HooksConfig(),
+            release=ReleaseConfig.from_mapping(rel_raw)
+            if isinstance(rel_raw, Mapping)
+            else ReleaseConfig(),
         )

@@ -7,6 +7,7 @@ from platform_ci.core.config import (
     BranchProtectionConfig,
     InvariantsConfig,
     PlatformCiConfig,
+    ReleaseConfig,
     SpecopsGuardConfig,
     SupplyChainConfig,
 )
@@ -20,6 +21,7 @@ __all__ = [
     "Finding",
     "InvariantsConfig",
     "PlatformCiConfig",
+    "ReleaseConfig",
     "SpecopsGuardConfig",
     "SupplyChainConfig",
     "as_str_list",

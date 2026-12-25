@@ -37,6 +37,15 @@ Configure `platform-ci` strictly in `[dependency-groups] dev` (`ADR-0013`) and c
 | `require_prs_on_complete` | `true` | Require `prs:` frontmatter entries on tasks in `docs/project/backlog/complete/` |
 | `first_party_owners` | `[]` | GitHub owners (e.g. `["srmccray"]`) whose SHA-pin-only PRs pass `--verify-pr` without a `SpecOps-Task` trailer. A qualifying PR changes only lines that name `<owner>/<repo>`, and those lines differ only in 40-char SHAs and trailing `# <tag>` comments; `uv.lock`, `package-lock.json` and `docs/` are skipped. Empty disables the exemption (ADR-0016) |
 
+### `[tool.platform_ci.release]` (`ReleaseConfig`)
+
+| Key | Default | Description |
+|---|---|---|
+| `tag_prefix` | `"v"` | Release tag prefix (`identity-service` uses `"identity-client-v"`) |
+| `path` | `""` | Only commits touching this path count toward a release (`"packages/identity-client"`) |
+| `initial_version` | `"0.1.0"` | Version of the first release when no `<tag_prefix>X.Y.Z` tag exists yet |
+| `consumers` | `[]` | `owner/name` repositories that receive a `first-party-release` dispatch after each tag |
+
 ### `[tool.platform_ci.hooks]` (`HooksConfig`)
 
 | Field | Default | Purpose |
@@ -98,3 +107,9 @@ Reusable workflows intentionally omit top-level `concurrency:` so callers own co
   - Optional inputs: `min-score` (`"80"`), `python-version` (`"3.13"`)
 - **`reusable-dependency-audit.yml`**
   - Optional inputs: `cooldown-days` (`"7"`), `node-dirs` (`infra`)
+- **`reusable-release.yml`** (ADR-0016)
+  - Required inputs: `ref` (the green CI run's head SHA, e.g. `github.event.workflow_run.head_sha`)
+  - Optional inputs: `tag-prefix` (`""`, uses config), `path` (`""`, uses config)
+  - Secrets: `client-id`, `private-key` (optional GitHub App used to dispatch `first-party-release` with `{repo, tag, sha, bump}` to `consumers`; without them the tag and release are still published and a warning is printed)
+  - Outputs: `tag` (empty when nothing released)
+  - Caller permissions: `contents: write`. Callers own `concurrency` (use `cancel-in-progress: false`)

@@ -27,8 +27,9 @@ flowchart LR
   - [AI Agent Playbook: Spin Up a New Polyrepo Project](how-to/agent-new-project-onboarding.md) — end-to-end checklist, archetypes, `Dockerfile` patterns, and pitfalls for autonomous agents.
   - [Bootstrap a New Polyrepo Service](how-to/bootstrap-project.md) — scaffold Project #3 with `platform-ci bootstrap` and worktree-safe hooks.
   - [Migrate an Existing Polyrepo Service](how-to/migrate-existing-polyrepo-service.md) — cut over `movie-ranking-v2`, `identity-service`, and `platform-cdk` onto SHA-pinned `platform-ci`.
+  - [Automate First-Party Releases and Pin Bumps](how-to/automate-first-party-releases.md) — tag providers from conventional commits and notify consumers (ADR-0016).
 - **Technical Reference**:
-  - [CLI Reference](reference/cli.md) — all 12 `platform-ci` subcommands, exact flags, exit codes, and `spec-ops` lifecycle commands.
+  - [CLI Reference](reference/cli.md) — all 13 `platform-ci` subcommands, exact flags, exit codes, and `spec-ops` lifecycle commands.
   - [Workflows, Actions & Config Reference](reference/workflows-and-config.md) — all `[tool.platform_ci.*]` tables, composite actions, and `reusable-*.yml` contracts.
 - **Explanation**:
   - [Polyrepo Audit & Extraction Blueprint](explanation/polyrepo-audit-and-extraction-blueprint.md) — cross-repo inventory, pinned SHAs, and service-specific boundaries.

@@ -26,6 +26,7 @@
 | `build-docs` | `[--docs-dir DIR] [--out DIR] [--base-url PREFIX] [--site-title TITLE] [--openapi-file FILE]` | Compile Diataxis Markdown (GFM tables, fenced code, rewritten `.html` links, optional `openapi.json`) to static HTML |
 | `hooks` | `[install] [--repo DIR] [--check] [--json]` | Install or verify worktree-safe POSIX `pre-commit`, `commit-msg`, and `pre-push` hooks using `git rev-parse --git-path hooks` |
 | `bootstrap` | `[--dir DIR] --ci-sha SHA40 [--service-name NAME] [--stack-name STACK] [--check] [--dry-run] [--force] [--json]` | Generate or verify `.github/dependabot.yml`, thin SHA-pinned workflow callers, idempotently merged `AGENTS.md` custom invariants, and ARM64 `Dockerfile` |
+| `release next-version` | `[--repo-root DIR] [--tag-prefix P] [--path DIR] [--initial-version X.Y.Z] [--github-output FILE] [--json]` | Compute the next `<prefix>X.Y.Z` tag from conventional commits since the newest merged release tag (`!`/`BREAKING CHANGE:` major, `feat` minor, `fix`/`perf`/`revert` patch, else no release). Flags fall back to `[tool.platform_ci.release]`; `--github-output` appends `release`, `tag`, `bump`, `sha`, `consumers` and `consumer-names` step outputs (ADR-0016) |
 
 ---
 

@@ -1,0 +1,119 @@
+name: Reusable First-Party Release
+
+# ADR-0016: tag a green main from conventional commits, publish a GitHub
+# release, and dispatch first-party-release to [tool.platform_ci.release]
+# consumers so their bump-pins workflow opens a pin-bump PR.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 40-char commit SHA to release (the green CI run's head SHA)
+        required: true
+        type: string
+      tag-prefix:
+        description: Tag prefix; empty uses [tool.platform_ci.release].tag_prefix
+        required: false
+        type: string
+        default: ""
+      path:
+        description: Only count commits touching this path; empty uses config
+        required: false
+        type: string
+        default: ""
+    secrets:
+      client-id:
+        description: GitHub App client id used to dispatch to consumers (optional)
+        required: false
+      private-key:
+        description: GitHub App private key used to dispatch to consumers (optional)
+        required: false
+    outputs:
+      tag:
+        description: The tag created, or empty when nothing was released
+        value: ${{ jobs.release.outputs.tag }}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    env:
+      HAS_APP: ${{ secrets.client-id != '' && secrets.private-key != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - name: Compute next version from conventional commits
+        id: next
+        env:
+          TAG_PREFIX: ${{ inputs.tag-prefix }}
+          RELEASE_PATH: ${{ inputs.path }}
+        run: |
+          args=()
+          if [ -n "$TAG_PREFIX" ]; then args+=(--tag-prefix "$TAG_PREFIX"); fi
+          if [ -n "$RELEASE_PATH" ]; then args+=(--path "$RELEASE_PATH"); fi
+          uv run platform-ci release next-version "${args[@]}" --github-output "$GITHUB_OUTPUT"
+      - name: Tag and publish GitHub release
+        id: publish
+        if: steps.next.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.next.outputs.tag }}
+          SHA: ${{ steps.next.outputs.sha }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::notice::$TAG already exists; a newer run released first. Skipping."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Mint cross-repo token for consumer dispatch
+        id: app-token
+        if: steps.publish.outputs.tag != '' && steps.next.outputs.consumers != '' && env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.client-id }}
+          private-key: ${{ secrets.private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.next.outputs.consumer-names }}
+          permission-contents: write
+      - name: Dispatch first-party-release to consumers
+        if: steps.app-token.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          CONSUMERS: ${{ steps.next.outputs.consumers }}
+          TAG: ${{ steps.publish.outputs.tag }}
+          SHA: ${{ steps.next.outputs.sha }}
+          BUMP: ${{ steps.next.outputs.bump }}
+        run: |
+          for consumer in $CONSUMERS; do
+            gh api --method POST "repos/$consumer/dispatches" \
+              -f event_type=first-party-release \
+              -f "client_payload[repo]=$GITHUB_REPOSITORY" \
+              -f "client_payload[tag]=$TAG" \
+              -f "client_payload[sha]=$SHA" \
+              -f "client_payload[bump]=$BUMP"
+            echo "Dispatched $TAG to $consumer"
+          done
+      - name: Explain skipped dispatch
+        if: steps.publish.outputs.tag != '' && steps.next.outputs.consumers != '' && env.HAS_APP != 'true'
+        run: echo "::warning::Released ${{ steps.publish.outputs.tag }} but no GitHub App secrets were passed, so consumers were not notified."
