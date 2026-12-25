@@ -4,6 +4,7 @@ title: "Accept first-party pin-only PRs in specops-guard verify-pr"
 status: Refined
 created: 2026-12-24
 target_bc: specops_guard
+allows_dependencies: true
 dependencies:
   - TASK-0007
 governing_adrs:
