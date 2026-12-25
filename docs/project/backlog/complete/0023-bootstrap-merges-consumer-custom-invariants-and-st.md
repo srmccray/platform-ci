@@ -3,6 +3,8 @@ id: '0023'
 title: bootstrap merges consumer CUSTOM INVARIANTS and stops scaffolding scripts/hooks
   copies
 status: Complete
+prs:
+  - "commit:6907524"
 dependencies:
 - TASK-0022
 - TASK-0025
