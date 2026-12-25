@@ -2,6 +2,8 @@
 id: '0032'
 title: Reusable workflow keeps auto-merge pin PRs up to date with main
 status: Complete
+prs:
+  - "commit:e0a177f"
 dependencies:
 - TASK-0029
 governing_adrs:
