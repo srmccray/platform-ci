@@ -48,3 +48,5 @@ component: release
 - [`TASK-0027`: Accept first-party pin-only PRs in specops-guard verify-pr](../../backlog/complete/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
 - [`TASK-0028`: Release next-version CLI and reusable-release workflow](../../backlog/complete/0028-release-next-version-cli-and-reusable-release-workf.md)
 - [`TASK-0029`: Bump-pins CLI and reusable-bump-pins workflow](../../backlog/complete/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)
+- [`TASK-0030`: Document release-driving commit messages and automated pin bumps for agents](../../backlog/refined/0030-document-release-driving-commit-messages-and-automa.md)
+- [`TASK-0031`: Bootstrap emits bump-pins.yml and first_party_owners for new services](../../backlog/proposed/0031-bootstrap-emits-bump-pins-workflow-and-first-party-owners.md)
