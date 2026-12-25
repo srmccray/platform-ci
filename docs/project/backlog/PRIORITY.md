@@ -27,3 +27,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0023 (Complete)**: [`0023-bootstrap-merges-consumer-custom-invariants-and-st`](complete/0023-bootstrap-merges-consumer-custom-invariants-and-st.md)
 - **TASK-0024 (Complete)**: [`0024-run-pr-cdk-diff-from-the-infra-directory-and-reject`](complete/0024-run-pr-cdk-diff-from-the-infra-directory-and-reject.md)
 - **TASK-0025 (Complete)**: [`0025-let-spec-ops-worktree-finish-integration-commits-pa`](complete/0025-let-spec-ops-worktree-finish-integration-commits-pa.md)
+- **TASK-0026 (Proposed)**: [`0026-run-pr-aws-preflight-when-the-caller-workflow-chan`](proposed/0026-run-pr-aws-preflight-when-the-caller-workflow-chan.md)
