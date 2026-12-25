@@ -35,6 +35,7 @@ Configure `platform-ci` strictly in `[dependency-groups] dev` (`ADR-0013`) and c
 | Field | Default | Purpose |
 |---|---|---|
 | `require_prs_on_complete` | `true` | Require `prs:` frontmatter entries on tasks in `docs/project/backlog/complete/` |
+| `first_party_owners` | `[]` | GitHub owners (e.g. `["srmccray"]`) whose SHA-pin-only PRs pass `--verify-pr` without a `SpecOps-Task` trailer. A qualifying PR changes only lines that name `<owner>/<repo>`, and those lines differ only in 40-char SHAs and trailing `# <tag>` comments; `uv.lock`, `package-lock.json` and `docs/` are skipped. Empty disables the exemption (ADR-0016) |
 
 ### `[tool.platform_ci.hooks]` (`HooksConfig`)
 

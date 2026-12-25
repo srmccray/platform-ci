@@ -28,6 +28,6 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0024 (Complete)**: [`0024-run-pr-cdk-diff-from-the-infra-directory-and-reject`](complete/0024-run-pr-cdk-diff-from-the-infra-directory-and-reject.md)
 - **TASK-0025 (Complete)**: [`0025-let-spec-ops-worktree-finish-integration-commits-pa`](complete/0025-let-spec-ops-worktree-finish-integration-commits-pa.md)
 - **TASK-0026 (Proposed)**: [`0026-run-pr-aws-preflight-when-the-caller-workflow-chan`](proposed/0026-run-pr-aws-preflight-when-the-caller-workflow-chan.md)
-- **TASK-0027 (Refined)**: [`0027-accept-first-party-pin-only-prs-in-specops-guard-ve`](refined/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
+- **TASK-0027 (Complete)**: [`0027-accept-first-party-pin-only-prs-in-specops-guard-ve`](complete/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
 - **TASK-0028 (Refined)**: [`0028-release-next-version-cli-and-reusable-release-workf`](refined/0028-release-next-version-cli-and-reusable-release-workf.md)
 - **TASK-0029 (Refined)**: [`0029-bump-pins-cli-and-reusable-bump-pins-workflow`](refined/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)

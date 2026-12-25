@@ -20,11 +20,13 @@ from platform_ci.specops_guard.mutation_gate import (
     evaluate_mutation_gate,
     parse_mutmut_results_text,
 )
+from platform_ci.specops_guard.pin_bump import PinBumpVerdict, is_first_party_pin_bump
 
 __all__ = [
     "BranchProtectionReport",
     "GhRunner",
     "MutationReport",
+    "PinBumpVerdict",
     "build_protection_payload",
     "check_specops_graph",
     "collect_adr_ids",
@@ -34,6 +36,7 @@ __all__ = [
     "evaluate_mutation_gate",
     "extract_specops_tasks",
     "inspect_or_apply_branch_protection",
+    "is_first_party_pin_bump",
     "load_personas",
     "parse_mutmut_results_text",
 ]

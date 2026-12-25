@@ -36,11 +36,9 @@ def _git_lines(root: Path, args: list[str]) -> list[str]:
 def _run_specops_guard(args: argparse.Namespace) -> int:
     root = Path(args.repo_root).resolve()
     findings: list[Finding] = []
-    run_graph = bool(args.check_graph) or (
-        not args.verify_commit_msg and not args.verify_pr
-    )
+    run_graph = bool(args.check_graph) or (not args.verify_commit_msg and not args.verify_pr)
+    cfg = PlatformCiConfig.from_pyproject(root)
     if run_graph:
-        cfg = PlatformCiConfig.from_pyproject(root)
         findings.extend(
             check_specops_graph(
                 root,
@@ -87,8 +85,33 @@ def _run_specops_guard(args: argparse.Namespace) -> int:
             check=False,
         )
         msgs = [m for m in raw_msgs.stdout.split("\x00") if m.strip()]
+        owners = tuple(args.first_party_owner) or cfg.specops_guard.first_party_owners
+        diff_text = ""
+        if owners:
+            diff_proc = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(root),
+                    "diff",
+                    "--unified=0",
+                    "--no-color",
+                    "--no-ext-diff",
+                    f"{args.base_ref}...HEAD",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            diff_text = diff_proc.stdout if diff_proc.returncode == 0 else ""
         findings.extend(
-            evaluate_active_task_gate(root, changed_files=changed, commit_messages=msgs)
+            evaluate_active_task_gate(
+                root,
+                changed_files=changed,
+                commit_messages=msgs,
+                diff_text=diff_text,
+                first_party_owners=owners,
+            )
         )
 
     report = CheckReport(name="specops-guard", findings=tuple(findings))
@@ -131,7 +154,9 @@ def _run_branch_protection(args: argparse.Namespace) -> int:
     branch = args.branch or cfg.branch
     checks = tuple(args.required_check) if args.required_check else cfg.required_checks
     if not repo:
-        sys.stderr.write("FAIL: branch-protection requires --repo or [tool.platform_ci.branch_protection].repo\n")
+        sys.stderr.write(
+            "FAIL: branch-protection requires --repo or [tool.platform_ci.branch_protection].repo\n"
+        )
         return 1
     try:
         report = inspect_or_apply_branch_protection(
@@ -153,11 +178,22 @@ def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]
     """Register specops-guard, mutation-gate, and branch-protection subcommands."""
     guard = subparsers.add_parser("specops-guard", help="Verify SpecOps PMaC graph and task gates.")
     guard.add_argument("--repo-root", default=".", help="Repository root path.")
-    guard.add_argument("--check-graph", action="store_true", help="Verify PMaC bidirectional graph.")
-    guard.add_argument("--no-require-prs", action="store_true", help="Allow complete tasks without prs.")
+    guard.add_argument(
+        "--check-graph", action="store_true", help="Verify PMaC bidirectional graph."
+    )
+    guard.add_argument(
+        "--no-require-prs", action="store_true", help="Allow complete tasks without prs."
+    )
     guard.add_argument("--verify-commit-msg", default=None, help="Verify commit message file.")
     guard.add_argument("--verify-pr", action="store_true", help="Verify PR diff & commit trailers.")
     guard.add_argument("--base-ref", default="origin/main", help="Base ref for --verify-pr.")
+    guard.add_argument(
+        "--first-party-owner",
+        action="append",
+        default=[],
+        help="Owner whose SHA-pin-only PRs pass --verify-pr without a trailer (repeatable; "
+        "overrides [tool.platform_ci.specops_guard].first_party_owners).",
+    )
     guard.add_argument("--json", action="store_true", help="Emit JSON output.")
     guard.set_defaults(handler=_run_specops_guard)
 
@@ -168,12 +204,16 @@ def register_cli(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]
     mut.add_argument("--json", action="store_true", help="Emit JSON output.")
     mut.set_defaults(handler=_run_mutation_gate)
 
-    bp = subparsers.add_parser("branch-protection", help="Verify or apply GitHub branch protection.")
+    bp = subparsers.add_parser(
+        "branch-protection", help="Verify or apply GitHub branch protection."
+    )
     bp.add_argument("--repo-root", default=".", help="Repository root path.")
     bp.add_argument("--repo", default=None, help="GitHub repository (owner/repo).")
     bp.add_argument("--branch", default=None, help="Target branch name.")
     bp.add_argument("--required-check", action="append", default=[], help="Required status check.")
     bp.add_argument("--check", action="store_true", help="Verify branch protection rules.")
-    bp.add_argument("--apply", action="store_true", help="Apply branch protection rules via gh api.")
+    bp.add_argument(
+        "--apply", action="store_true", help="Apply branch protection rules via gh api."
+    )
     bp.add_argument("--json", action="store_true", help="Emit JSON output.")
     bp.set_defaults(handler=_run_branch_protection)

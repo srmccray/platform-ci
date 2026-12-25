@@ -45,6 +45,6 @@ component: release
 
 ## Implementing Backlog Tasks
 
-- [`TASK-0027`: Accept first-party pin-only PRs in specops-guard verify-pr](../../backlog/refined/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
+- [`TASK-0027`: Accept first-party pin-only PRs in specops-guard verify-pr](../../backlog/complete/0027-accept-first-party-pin-only-prs-in-specops-guard-ve.md)
 - [`TASK-0028`: Release next-version CLI and reusable-release workflow](../../backlog/refined/0028-release-next-version-cli-and-reusable-release-workf.md)
 - [`TASK-0029`: Bump-pins CLI and reusable-bump-pins workflow](../../backlog/refined/0029-bump-pins-cli-and-reusable-bump-pins-workflow.md)

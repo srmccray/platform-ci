@@ -1,20 +1,19 @@
 ---
 id: '0027'
-title: "Accept first-party pin-only PRs in specops-guard verify-pr"
-status: Refined
-created: 2026-12-24
+title: Accept first-party pin-only PRs in specops-guard verify-pr
+status: Complete
+dependencies:
+- TASK-0007
+governing_adrs:
+- ADR-0014
+- ADR-0015
+- ADR-0016
+governing_prds:
+- PRD-0008
+governing_stories:
+- US-0011
 target_bc: specops_guard
 allows_dependencies: true
-dependencies:
-  - TASK-0007
-governing_adrs:
-  - ADR-0014
-  - ADR-0015
-  - ADR-0016
-governing_prds:
-  - PRD-0008
-governing_stories:
-  - US-0011
 ---
 
 # TASK-0027: Accept first-party pin-only PRs in specops-guard verify-pr

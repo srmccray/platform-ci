@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from platform_ci.core import Finding, as_str_list, normalize_id, parse_frontmatter
+from platform_ci.specops_guard.pin_bump import is_first_party_pin_bump
 
 _PERSONA_HEADING_RE = re.compile(r"^##\s+(?:\d+\.\s+)?([A-Za-z0-9_-]+)\s+[—-]", re.MULTILINE)
 _ADR_FILE_RE = re.compile(r"^adr-(\d+)-", re.IGNORECASE)
@@ -295,8 +296,14 @@ def evaluate_active_task_gate(
     changed_files: Sequence[str],
     commit_messages: Sequence[str],
     include_head: bool = False,
+    diff_text: str = "",
+    first_party_owners: Sequence[str] = (),
 ) -> list[Finding]:
-    """Enforce SpecOps-Task trailer pointing to an active Refined task for non-docs changes."""
+    """Enforce SpecOps-Task trailer pointing to an active Refined task for non-docs changes.
+
+    With ``first_party_owners`` set, a trailer-less change whose ``diff_text``
+    only moves first-party SHA pins (plus lockfiles) passes (ADR-0016).
+    """
     non_docs = [
         item.strip()
         for item in changed_files
@@ -307,12 +314,16 @@ def evaluate_active_task_gate(
 
     task_ids = extract_specops_tasks(commit_messages)
     if not task_ids:
+        verdict = is_first_party_pin_bump(diff_text, first_party_owners)
+        if first_party_owners and verdict.is_pin_bump:
+            return []
+        hint = f" Not a first-party pin bump: {verdict.reason}." if first_party_owners else ""
         return [
             Finding(
                 check="active-task-gate",
                 message=(
                     "Non-docs changes require a 'SpecOps-Task: TASK-XXXX' commit trailer "
-                    f"(changed: {non_docs[0]})."
+                    f"(changed: {non_docs[0]}).{hint}"
                 ),
             )
         ]

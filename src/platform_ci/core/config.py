@@ -183,6 +183,7 @@ class SpecopsGuardConfig:
     """Configuration for SpecOps PMaC graph verification."""
 
     require_prs_on_complete: bool = True
+    first_party_owners: tuple[str, ...] = ()
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, object]) -> SpecopsGuardConfig:
@@ -193,6 +194,9 @@ class SpecopsGuardConfig:
             require_prs_on_complete=bool(raw_req)
             if isinstance(raw_req, bool)
             else defaults.require_prs_on_complete,
+            first_party_owners=_str_tuple(
+                raw.get("first_party_owners"), defaults.first_party_owners
+            ),
         )
 
 
