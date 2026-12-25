@@ -26,4 +26,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0022 (Complete)**: [`0022-clear-inherited-git-dir-and-related-variables-in-g`](complete/0022-clear-inherited-git-dir-and-related-variables-in-g.md)
 - **TASK-0023 (Proposed)**: [`0023-bootstrap-merges-consumer-custom-invariants-and-st`](proposed/0023-bootstrap-merges-consumer-custom-invariants-and-st.md)
 - **TASK-0024 (Complete)**: [`0024-run-pr-cdk-diff-from-the-infra-directory-and-reject`](complete/0024-run-pr-cdk-diff-from-the-infra-directory-and-reject.md)
-- **TASK-0025 (Proposed)**: [`0025-let-spec-ops-worktree-finish-integration-commits-pa`](proposed/0025-let-spec-ops-worktree-finish-integration-commits-pa.md)
+- **TASK-0025 (Refined)**: [`0025-let-spec-ops-worktree-finish-integration-commits-pa`](refined/0025-let-spec-ops-worktree-finish-integration-commits-pa.md)
