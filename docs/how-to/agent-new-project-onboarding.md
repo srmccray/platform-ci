@@ -1,6 +1,6 @@
 # How-To: AI Agent Playbook — Spin Up a New Polyrepo Project
 
-This playbook gives autonomous coding agents and engineers a complete, copy-pasteable recipe for onboarding a new repository (`Project #3+`) onto `srmccray/platform-ci` without duplicating CI scripts, bloating Lambda images, or breaking SpecOps invariants.
+> **Full-Stack Serverless Services (`Project #4+`):** Create the repository from **`srmccray/project-template`** on GitHub and run `uv run python scripts/init_project.py --name <my-service> --json` (`ADR-0017`). `project-template` comes pre-wired with SHA-pinned `platform-ci`, `@srmccray/platform-cdk`, `identity-client` (`0.4.0` Cookie BFF + `viewerGate`), React/Vite, Alembic, and CI/CD. Use the manual steps below only for non-template / library repositories (`Archetype C`).
 
 ---
 

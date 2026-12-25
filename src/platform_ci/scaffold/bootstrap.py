@@ -1,4 +1,4 @@
-"""Polyrepo service bootstrapper generating SHA-pinned workflows, Dependabot, hooks, and Dockerfile."""
+"""Polyrepo governance bootstrapper generating SHA-pinned workflows, Dependabot, and AGENTS.md."""
 
 from __future__ import annotations
 
@@ -8,11 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 _SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
-_CHECKOUT_SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
-_UV_SHA = "36300bab3f61b84e19f32b6bd26b7897f3c7e951"
-_PYTHON_SHA = "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
-_UV_IMG_DIGEST = "9a23023be68b2ed09750ae636228e903a54a05ea56ed03a934d00fe9fbeded4b"
-_LAMBDA_IMG_DIGEST = "52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a"
 _CUSTOM_START = "<!-- BEGIN CUSTOM INVARIANTS -->"
 _CUSTOM_END = "<!-- END CUSTOM INVARIANTS -->"
 _PLATFORM_CI_START = "<!-- platform-ci:begin -->"
@@ -22,6 +17,7 @@ _PLATFORM_CI_RULES = (
     "- **Zero-Runtime-Bloat Stdlib CI (`platform-ci ADR-0013`)**: Keep `platform-ci` strictly in dev dependencies.\n"
     "- **Immutable Supply-Chain Pinning (`platform-ci ADR-0014`)**: Pin Actions to 40-char SHAs and images to `@sha256:` digests.\n"
     "- **Upstream-First Polyrepo Contracts (`platform-ci ADR-0015`)**: Consume `platform-ci` reusable workflows by 40-char SHA.\n"
+    "- **Automated First-Party Pin Bumps (`platform-ci ADR-0016`)**: Use conventional commits and `bump-pins.yml` with `first_party_owners`.\n"
     f"{_PLATFORM_CI_END}"
 )
 _CUSTOM_BLOCK = f"{_CUSTOM_START}\n{_PLATFORM_CI_RULES}\n{_CUSTOM_END}"
@@ -44,7 +40,7 @@ _INNER_RE = re.compile(
 
 @dataclass(frozen=True)
 class BootstrapReport:
-    """Outcome of generating or checking polyrepo service scaffolding."""
+    """Outcome of generating or checking polyrepo governance scaffolding."""
 
     target_dir: str
     ci_sha: str
@@ -87,14 +83,9 @@ def validate_ci_sha(ci_sha: str) -> str:
     return cleaned
 
 
-def _render_templates(
-    *,
-    ci_sha: str,
-    service_name: str,
-    stack_name: str,
-) -> dict[str, str]:
+def _render_templates(*, ci_sha: str, service_name: str) -> dict[str, str]:
     wf_prefix = "srmccray/platform-ci/.github/workflows"
-    templates: dict[str, str] = {
+    return {
         ".github/dependabot.yml": (
             "version: 2\n"
             "updates:\n"
@@ -115,36 +106,42 @@ def _render_templates(
             "    schedule:\n      interval: monthly\n"
             "    open-pull-requests-limit: 0\n"
         ),
-        ".github/workflows/ci.yml": (
-            f"name: CI ({service_name})\n\n"
-            "on:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\n"
-            "permissions:\n  contents: read\n  pull-requests: read\n\n"
-            "jobs:\n  ci:\n    runs-on: ubuntu-latest\n    steps:\n"
-            f"      - uses: actions/checkout@{_CHECKOUT_SHA}\n"
-            "        with:\n          fetch-depth: 0\n"
-            f"      - uses: astral-sh/setup-uv@{_UV_SHA}\n"
-            '        with:\n          version: "0.9.26"\n          enable-cache: true\n'
-            f"      - uses: actions/setup-python@{_PYTHON_SHA}\n"
-            '        with:\n          python-version: "3.13"\n'
-            "      - run: uv sync --locked\n"
-            "      - run: uv run platform-ci invariants --all\n"
-            "      - run: uv run platform-ci supply-chain\n"
-            "      - run: uv run platform-ci specops-guard --check-graph\n"
-            "      - run: uv run pytest\n"
-        ),
-        ".github/workflows/deploy.yml": (
-            f"name: Deploy ({service_name})\n\n"
-            "on:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\n"
-            "permissions:\n  contents: read\n  id-token: write\n  pull-requests: read\n\n"
-            "jobs:\n  deploy:\n"
-            f"    uses: {wf_prefix}/reusable-deploy-serverless.yml@{ci_sha}\n"
+        ".github/workflows/bump-pins.yml": (
+            f"name: Bump first-party pins ({service_name})\n\n"
+            "on:\n"
+            "  repository_dispatch:\n"
+            "    types: [first-party-release]\n"
+            "  workflow_dispatch:\n"
+            "    inputs:\n"
+            '      repo: { description: "Provider (owner/name)", required: true, type: string }\n'
+            '      tag: { description: "Release tag", required: true, type: string }\n'
+            '      sha: { description: "40-char release SHA", required: true, type: string }\n'
+            '      bump: { description: "major | minor | patch", required: false, type: string, default: patch }\n\n'
+            "permissions:\n  contents: read\n\n"
+            "concurrency:\n"
+            "  group: bump-pins-${{ github.event.client_payload.repo || inputs.repo }}\n"
+            "  cancel-in-progress: false\n\n"
+            "jobs:\n  bump:\n"
+            f"    uses: {wf_prefix}/reusable-bump-pins.yml@{ci_sha}\n"
             "    with:\n"
-            f"      stack-name: {stack_name}\n"
-            f"      ssm-prefix: {service_name}/prod\n"
-            f"      function-name: {service_name}\n"
-            f"      ecr-repo-name: {service_name}\n"
+            "      repo: ${{ github.event.client_payload.repo || inputs.repo }}\n"
+            "      tag: ${{ github.event.client_payload.tag || inputs.tag }}\n"
+            "      sha: ${{ github.event.client_payload.sha || inputs.sha }}\n"
+            "      bump: ${{ github.event.client_payload.bump || inputs.bump }}\n"
             "    secrets:\n"
-            "      AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}\n"
+            "      client-id: ${{ secrets.PLATFORM_BOT_CLIENT_ID }}\n"
+            "      private-key: ${{ secrets.PLATFORM_BOT_PRIVATE_KEY }}\n"
+        ),
+        ".github/workflows/update-pin-prs.yml": (
+            f"name: Update pin PRs ({service_name})\n\n"
+            "on:\n  push:\n    branches: [main]\n\n"
+            "permissions:\n  contents: read\n\n"
+            "concurrency:\n  group: update-pin-prs\n  cancel-in-progress: true\n\n"
+            "jobs:\n  update:\n"
+            f"    uses: {wf_prefix}/reusable-update-pin-prs.yml@{ci_sha}\n"
+            "    secrets:\n"
+            "      client-id: ${{ secrets.PLATFORM_BOT_CLIENT_ID }}\n"
+            "      private-key: ${{ secrets.PLATFORM_BOT_PRIVATE_KEY }}\n"
         ),
         ".github/workflows/mutation.yml": (
             f"name: Mutation Gate ({service_name})\n\n"
@@ -153,14 +150,6 @@ def _render_templates(
             "jobs:\n  mutation:\n"
             f"    uses: {wf_prefix}/reusable-mutation.yml@{ci_sha}\n"
             '    with:\n      min-score: "80"\n'
-        ),
-        ".github/workflows/canary.yml": (
-            f"name: Canary ({service_name})\n\n"
-            "on:\n  schedule:\n    - cron: '17 * * * *'\n  workflow_dispatch:\n\n"
-            "permissions:\n  contents: read\n\n"
-            "jobs:\n  canary:\n"
-            f"    uses: {wf_prefix}/reusable-canary.yml@{ci_sha}\n"
-            "    with:\n      base-url: ${{ vars.SERVICE_URL }}\n"
         ),
         ".github/workflows/deploy-pages.yml": (
             f"name: Deploy Pages ({service_name})\n\n"
@@ -178,21 +167,7 @@ def _render_templates(
             f"    uses: {wf_prefix}/reusable-dependency-audit.yml@{ci_sha}\n"
             '    with:\n      cooldown-days: "7"\n'
         ),
-        "Dockerfile": (
-            f"FROM ghcr.io/astral-sh/uv:0.9.26@sha256:{_UV_IMG_DIGEST} AS uv\n"
-            "FROM public.ecr.aws/lambda/python:3.13@sha256:"
-            f"{_LAMBDA_IMG_DIGEST}\n"
-            "COPY --from=uv /uv /bin/uv\n"
-            "WORKDIR ${LAMBDA_TASK_ROOT}\n"
-            "COPY pyproject.toml uv.lock ./\n"
-            "RUN uv export --frozen --no-dev --no-editable -o /tmp/requirements.txt \\\n"
-            "    && pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \\\n"
-            "    && rm -f /tmp/requirements.txt\n"
-            "COPY src/ ./src/\n"
-            'CMD ["app.main.handler"]\n'
-        ),
     }
-    return templates
 
 
 def merge_agents_custom_invariants(existing_text: str | None) -> str:
@@ -232,12 +207,11 @@ def bootstrap_repository(
     dry_run: bool = False,
     force: bool = False,
 ) -> BootstrapReport:
-    """Generate or verify polyrepo CI & SpecOps scaffolding in target_dir."""
+    """Generate or verify repo-agnostic governance scaffolding in target_dir."""
+    del stack_name  # Kept for CLI/API backwards compatibility (ADR-0017).
     norm_sha = validate_ci_sha(ci_sha)
     root = target_dir.resolve()
-    rendered = _render_templates(
-        ci_sha=norm_sha, service_name=service_name, stack_name=stack_name
-    )
+    rendered = _render_templates(ci_sha=norm_sha, service_name=service_name)
     agents_path = root / "AGENTS.md"
     existing_agents = agents_path.read_text(encoding="utf-8") if agents_path.is_file() else None
     rendered["AGENTS.md"] = merge_agents_custom_invariants(existing_agents)

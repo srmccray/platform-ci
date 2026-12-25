@@ -32,7 +32,7 @@ flowchart TD
 | `srmccray/identity-service` | Hosted OIDC/JWKS/AuthN/AuthZ + `identity-client` | `[dependency-groups] dev` + 5 reusable callers (`M6`) |
 | `srmccray/movie-ranking-v2` | FastAPI + React SPA serverless app | `[dependency-groups] dev` + 5 reusable callers (`M17`) |
 | `srmccray/platform-cdk` | Shared AWS CDK L3 serverless constructs | `node_dirs = ["."]` invariants & supply-chain checks |
-| `Project #3+` | New downstream services | `platform-ci bootstrap` + `[tool.platform_ci.*]` |
+| `Project #3+` | New downstream services | [`srmccray/project-template`](https://github.com/srmccray/project-template) (`init_project.py`) + `platform-ci` |
 
 ---
 

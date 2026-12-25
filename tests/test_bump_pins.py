@@ -229,7 +229,7 @@ def test_reusable_bump_pins_workflow_contract(capsys: CaptureFixture[str]) -> No
     assert "permission-workflows: write" in text
     assert 'if [ "$BUMP" = "major" ]' in text and '--auto "--$MERGE_METHOD"' in text
     scripts = _run_scripts(text)
-    assert len(scripts) == 4 and any("gh pr create" in s for s in scripts)
+    assert len(scripts) == 5 and any("gh pr create" in s for s in scripts)
     assert all("${{" not in script for script in scripts), "pass inputs to run: via env"
     assert any("${{" in s for s in _run_scripts("      - run: echo ${{ inputs.x }}\n"))
     for forbidden in ("movie-ranking", "identity-service", "stephenmccray.com"):
@@ -245,8 +245,8 @@ def test_reusable_update_pin_prs_workflow_contract(capsys: CaptureFixture[str]) 
     assert "actions/create-github-app-token@" in text and "permission-workflows: write" in text
     assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in text
     scripts = _run_scripts(text)
-    assert len(scripts) == 1
-    script = scripts[0]
+    assert len(scripts) == 2
+    script = scripts[-1]
     assert "${{" not in script, "pass inputs to run: via env"
     assert "startswith($ENV.PREFIX)" in script and ".autoMergeRequest != null" in script
     assert "(.isCrossRepository | not)" in script
