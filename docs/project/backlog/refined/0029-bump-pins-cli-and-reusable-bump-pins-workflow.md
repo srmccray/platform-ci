@@ -4,6 +4,7 @@ title: "Bump-pins CLI and reusable-bump-pins workflow"
 status: Refined
 created: 2026-12-24
 target_bc: release
+allows_dependencies: true
 dependencies:
   - TASK-0027
   - TASK-0028
