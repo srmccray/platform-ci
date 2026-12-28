@@ -17,6 +17,8 @@ on:
       static-dir: { required: false, type: string, default: "" }
       static-build-cmd: { required: false, type: string, default: "npm run build" }
       static-exclude-args: { required: false, type: string, default: "" }
+      # Space-separated paths (AWS CLI globs) uploaded with no-cache instead of immutable (TASK-0035).
+      static-revalidate-paths: { required: false, type: string, default: "" }
       run-migrations: { required: false, type: boolean, default: true }
       # Directory whose changes trigger `alembic upgrade head` (TASK-0034), for consumers
       # that keep migrations inside their package, e.g. src/<pkg>/migrations.
@@ -247,6 +249,7 @@ jobs:
         env:
           STATIC_DIR: ${{ inputs.static-dir }}
           STATIC_BUILD_CMD: ${{ inputs.static-build-cmd }}
+          STATIC_REVALIDATE_PATHS: ${{ inputs.static-revalidate-paths }}
         run: |
           BUCKET="${{ steps.stack.outputs.bucket }}"
           if [ -n "$STATIC_BUILD_CMD" ]; then
@@ -255,7 +258,10 @@ jobs:
           else
             SYNC_DIR="${STATIC_DIR}"
           fi
-          aws s3 sync "${SYNC_DIR}/" "s3://${BUCKET}/" --delete --exclude "index.html" ${{ inputs.static-exclude-args }} --cache-control "public,max-age=31536000,immutable"
+          read -r -a REVALIDATE <<< "${STATIC_REVALIDATE_PATHS:-}"
+          SKIP=(); for P in "${REVALIDATE[@]}"; do SKIP+=(--exclude "$P"); done
+          aws s3 sync "${SYNC_DIR}/" "s3://${BUCKET}/" --delete --exclude "index.html" "${SKIP[@]}" ${{ inputs.static-exclude-args }} --cache-control "public,max-age=31536000,immutable"
+          for P in "${REVALIDATE[@]}"; do aws s3 cp "${SYNC_DIR}/" "s3://${BUCKET}/" --recursive --exclude "*" --include "$P" --cache-control "no-cache"; done
           aws s3 cp "${SYNC_DIR}/index.html" "s3://${BUCKET}/index.html" --cache-control "public,max-age=300"
       - name: Build, smoke-test, scan, push Lambda image, and promote live alias
         id: lambda_release
