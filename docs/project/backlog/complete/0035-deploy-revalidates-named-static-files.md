@@ -1,7 +1,8 @@
 ---
 id: '0035'
 title: Deploy revalidates named static files on every load
-status: Refined
+status: Complete
+prs: ["#10", "#11"]
 dependencies: []
 governing_adrs:
 - ADR-0016
@@ -46,3 +47,10 @@ Scenario: Default unchanged
 1. Tests execute the step's actual `run:` script, extracted from the workflow text, with a stub `aws` on `PATH`. No live AWS.
 2. The workflow stays under its line budget, and the input is documented in `docs/reference/workflows-and-config.md`.
 3. `uv run pytest` and `uv run spec-ops health` pass.
+
+## Completion Evidence (2026-12-27)
+
+Released in **v0.6.0** (`9cfeb0efaf3af5789a66cc17976f6e37a2e2a0eb`).
+
+- `tests/test_static_revalidate.py` runs the step's actual script against a stub aws CLI. The default commands are identical to v0.5.0; each path is excluded from the sync and uploaded no-cache; globs are never shell-expanded (a property test).
+- Consumed by local-weather TASK-0055 through the auto-merged pin PR (local-weather #70).
