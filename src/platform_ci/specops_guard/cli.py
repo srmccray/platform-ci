@@ -126,7 +126,7 @@ def _run_mutation_gate(args: argparse.Namespace) -> int:
         text = Path(args.results_file).read_text(encoding="utf-8")
     else:
         proc = subprocess.run(
-            ["uv", "run", "mutmut", "results"],
+            ["uv", "run", "mutmut", "results", "--all", "true"],
             capture_output=True,
             text=True,
             check=False,
