@@ -37,3 +37,4 @@ Strict sequential order of execution for engineering tasks.
 - **TASK-0033 (Complete)**: [`0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas`](complete/0033-smoke-check-accepts-a-sign-in-redirect-for-gated-spas.md)
 - **TASK-0034 (Complete)**: [`0034-deploy-runs-migrations-from-a-configurable-migrations-dir`](complete/0034-deploy-runs-migrations-from-a-configurable-migrations-dir.md)
 - **TASK-0035 (Complete)**: [`0035-deploy-revalidates-named-static-files`](complete/0035-deploy-revalidates-named-static-files.md)
+- **TASK-0036 (Refined)**: [`0036-mutation-gate-passes-all-true-to-mutmut-results`](refined/0036-mutation-gate-passes-all-true-to-mutmut-results.md)
