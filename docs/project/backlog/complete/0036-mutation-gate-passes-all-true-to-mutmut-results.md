@@ -1,7 +1,9 @@
 ---
 id: '0036'
 title: Pass --all true when mutation-gate invokes mutmut results
-status: Refined
+status: Complete
+prs:
+  - "#14"
 dependencies:
   - TASK-0008
 governing_adrs:
