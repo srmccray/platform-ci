@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from pytest import CaptureFixture
+from pytest import CaptureFixture, MonkeyPatch
 from pytest_bdd import given as bdd_given
 from pytest_bdd import scenario, then, when
 
@@ -222,3 +223,41 @@ def test_mutation_score_monotonic_bounds(
         assert rep.passed is False
     else:
         assert rep.passed is (score >= min_score)
+
+
+def test_mutation_gate_invokes_mutmut_results_all_true(
+    monkeypatch: MonkeyPatch,
+    capsys: CaptureFixture[str],
+) -> None:
+    seen_cmds: list[list[str]] = []
+
+    def fake_run(
+        cmd: list[str],
+        *,
+        capture_output: bool,
+        text: bool,
+        check: bool,
+    ) -> subprocess.CompletedProcess[str]:
+        seen_cmds.append(list(cmd))
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout=(
+                "pkg.m_1: killed\n"
+                "pkg.m_2: killed\n"
+                "pkg.m_3: killed\n"
+                "pkg.m_4: killed\n"
+                "pkg.m_5: survived\n"
+            ),
+            stderr="",
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    rc = main(["mutation-gate", "--min-score", "80", "--json"])
+    assert rc == 0
+    assert seen_cmds == [["uv", "run", "mutmut", "results", "--all", "true"]]
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["killed"] == 4
+    assert payload["survived"] == 1
+    assert payload["score"] == 80.0
+    assert payload["passed"] is True
